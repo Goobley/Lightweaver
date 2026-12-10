@@ -235,6 +235,18 @@ compute_full_operator_rates(Atom* a, int kr, f64 wmu,
 
 #include "Dispatch_compute_full_operator_rates.ipp"
 
+inline void accumulate_psi_bar(F64View1D& psiBar, f64 weight, const F64View& PsiStar)
+{
+    if (!psiBar)
+    {
+        return;
+    }
+    for (int k = 0; k < psiBar.shape(0); ++k)
+    {
+        psiBar(k) += weight * PsiStar(k);
+    }
+}
+
 template <SimdType simd, bool UpdateRates, bool PrdRatesOnly,
           bool ComputeOperator, bool StoreDepthData>
 f64 intensity_core_opt(IntensityCoreData& data, int la, FsMode mode, const ExtraParams* params)
@@ -249,6 +261,7 @@ f64 intensity_core_opt(IntensityCoreData& data, int la, FsMode mode, const Extra
 
     const bool updateJ = mode & FsMode::UpdateJ;
     const bool upOnly = mode & FsMode::UpOnly;
+    const bool frozenRadiation = mode & FsMode::FrozenRadiation;
 
     // NOTE(cmo): handle ZPlaneDecomposition
     const bool zPlaneDecomposition = params && params->contains("ZPlaneDecomposition");
@@ -284,6 +297,15 @@ f64 intensity_core_opt(IntensityCoreData& data, int la, FsMode mode, const Extra
     if (params && params->contains("Fdiv")) {
         F64View1D Fdiv = params->get_as<F64View2D>("Fdiv")(la);
         Fdiv.fill(0.0);
+    }
+
+    // NOTE(cmo): Angle-averaged approximate operator, if requested
+    // [Nlambda, Nspace].
+    F64View1D psiBar;
+    if (params && params->contains("PsiBar"))
+    {
+        psiBar = params->get_as<F64View2D>("PsiBar")(la);
+        psiBar.fill(0.0);
     }
 
     JDag = spect.J(la);
@@ -351,7 +373,11 @@ f64 intensity_core_opt(IntensityCoreData& data, int la, FsMode mode, const Extra
                 case 1:
                 {
                     formal_solver(&fd, la, mu, toObs, spect.wavelength, params);
-                    spect.I(la, mu, 0) = I(0);
+                    accumulate_psi_bar(psiBar, 0.5 * atmos.wmu(mu), PsiStar);
+                    if (!frozenRadiation)
+                    {
+                        spect.I(la, mu, 0) = I(0);
+                    }
 
                     if (zPlaneDecomposition)
                     {
@@ -370,9 +396,15 @@ f64 intensity_core_opt(IntensityCoreData& data, int la, FsMode mode, const Extra
                 case 2:
                 {
                     formal_solver(&fd, la, mu, toObs, spect.wavelength, params);
+                    accumulate_psi_bar(psiBar, 0.5 * atmos.wmu(mu), PsiStar);
                     auto I2 = I.reshape(atmos.Nz, atmos.Nx);
-                    for (int j = 0; j < atmos.Nx; ++j)
-                        spect.I(la, mu, j) = I2(0, j);
+                    if (!frozenRadiation)
+                    {
+                        for (int j = 0; j < atmos.Nx; ++j)
+                        {
+                            spect.I(la, mu, j) = I2(0, j);
+                        }
+                    }
 
                     if (zPlaneDecomposition)
                     {
@@ -597,35 +629,38 @@ IterationResult formal_sol_iteration_matrices_impl(Context& ctx, LwInternal::FsM
     JasUnpack(ctx, activeAtoms, detailedAtoms);
 
     const int Nspect = spect.wavelength.shape(0);
-    const bool lambdaIterate = mode & LwInternal::FsMode::PureLambdaIteration;
+    const bool frozenRadiation = mode & LwInternal::FsMode::FrozenRadiation;
+    const bool updateRates = !frozenRadiation;
 
     if (ctx.Nthreads <= 1)
     {
         // NOTE(cmo): We're now creating a default core for single threaded work
         auto& iCore = *ctx.threading.intensityCores.cores[0];
 
-        if (spect.JRest)
-            spect.JRest.fill(0.0);
+        if (!frozenRadiation)
+        {
+            if (spect.JRest)
+            {
+                spect.JRest.fill(0.0);
+            }
 
-        for (auto& a : activeAtoms)
-        {
-            a->zero_rates();
-        }
-        for (auto& a : detailedAtoms)
-        {
-            a->zero_rates();
+            for (auto& a : activeAtoms)
+            {
+                a->zero_rates();
+            }
+            for (auto& a : detailedAtoms)
+            {
+                a->zero_rates();
+            }
         }
 
         f64 dJMax = 0.0;
         int maxIdx = 0;
-        FsMode mode = (FsMode::UpdateJ | FsMode::UpdateRates);
-        if (lambdaIterate)
-            mode = mode | FsMode::PureLambdaIteration;
 
-        const bool storeDepthData = (ctx.depthData && ctx.depthData->fill);
+        const bool storeDepthData = (!frozenRadiation && ctx.depthData && ctx.depthData->fill);
         for (int la = 0; la < Nspect; ++la)
         {
-            f64 dJ = dispatch_intensity_core_opt_<simd>(true, false, true,
+            f64 dJ = dispatch_intensity_core_opt_<simd>(updateRates, false, true,
                                                         storeDepthData,
                                                         iCore, la * ctx.formalSolver.width,
                                                         mode, &params);
@@ -636,7 +671,7 @@ IterationResult formal_sol_iteration_matrices_impl(Context& ctx, LwInternal::FsM
             finalise_Gamma<simd>(*activeAtoms[a]);
         }
         IterationResult result{};
-        result.updatedJ = true;
+        result.updatedJ = !frozenRadiation;
         result.dJMax = dJMax;
         result.dJMaxIdx = maxIdx;
         return result;
@@ -656,12 +691,12 @@ IterationResult formal_sol_iteration_matrices_impl(Context& ctx, LwInternal::FsM
             IntensityCoreData* core;
             f64 dJ;
             i64 dJIdx;
-            bool lambdaIterate;
+            FsMode mode;
             bool storeDepthData;
             int width;
             ExtraParams* params;
         };
-        const bool storeDepthData = (ctx.depthData && ctx.depthData->fill);
+        const bool storeDepthData = (!frozenRadiation && ctx.depthData && ctx.depthData->fill);
         std::vector<FsTaskData> taskData;
         taskData.reserve(ctx.Nthreads);
         for (int t = 0; t < ctx.Nthreads; ++t)
@@ -670,7 +705,7 @@ IterationResult formal_sol_iteration_matrices_impl(Context& ctx, LwInternal::FsM
             td.core = cores.cores[t];
             td.dJ = 0.0;
             td.dJIdx = 0;
-            td.lambdaIterate = lambdaIterate;
+            td.mode = mode;
             td.width = ctx.formalSolver.width;
             td.storeDepthData = storeDepthData;
             td.params = &params;
@@ -681,15 +716,13 @@ IterationResult formal_sol_iteration_matrices_impl(Context& ctx, LwInternal::FsM
                           enki::TaskSetPartition p, u32 threadId)
         {
             auto& td = ((FsTaskData*)data)[threadId];
-            FsMode mode = (FsMode::UpdateJ | FsMode::UpdateRates);
-            if (td.lambdaIterate)
-                mode = mode | FsMode::PureLambdaIteration;
+            const bool updateRates = !(td.mode & FsMode::FrozenRadiation);
 
             for (i64 la = p.start; la < p.end; ++la)
             {
                 f64 dJ = dispatch_intensity_core_opt_
-                            <simd>(true, false, true, td.storeDepthData,
-                            *td.core, la * td.width, mode, td.params);
+                            <simd>(updateRates, false, true, td.storeDepthData,
+                            *td.core, la * td.width, td.mode, td.params);
                 td.dJ = max_idx(td.dJ, dJ, td.dJIdx, la);
             }
         };
@@ -708,7 +741,15 @@ IterationResult formal_sol_iteration_matrices_impl(Context& ctx, LwInternal::FsM
             dJMax = max_idx(dJMax, taskData[t].dJ, maxIdx, taskData[t].dJIdx);
 
 
-        ctx.threading.intensityCores.accumulate_Gamma_rates_parallel(ctx);
+        if (frozenRadiation)
+        {
+            // NOTE(cmo): The per-thread rates and JRest weren't written, so shouldn't be reduced.
+            ctx.threading.intensityCores.accumulate_Gamma();
+        }
+        else
+        {
+            ctx.threading.intensityCores.accumulate_Gamma_rates_parallel(ctx);
+        }
 
         for (int a = 0; a < activeAtoms.size(); ++a)
         {
@@ -716,7 +757,7 @@ IterationResult formal_sol_iteration_matrices_impl(Context& ctx, LwInternal::FsM
         }
 
         IterationResult result{};
-        result.updatedJ = true;
+        result.updatedJ = !frozenRadiation;
         result.dJMax = dJMax;
         result.dJMaxIdx = maxIdx;
         return result;

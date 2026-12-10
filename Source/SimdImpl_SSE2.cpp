@@ -503,13 +503,11 @@ compute_full_operator_rates(Atom* a, int kr, f64 wmu,
 
 using LwInternal::FsMode;
 
-IterationResult formal_sol_iteration_matrices_SSE2(Context& ctx, bool lambdaIterate, ExtraParams params)
+IterationResult formal_sol_iteration_matrices_SSE2(Context& ctx, bool lambdaIterate, bool frozenRadiation, ExtraParams params)
 {
     if constexpr (SSE2_available())
     {
-        FsMode mode = (FsMode::UpdateJ | FsMode::UpdateRates);
-        if (lambdaIterate)
-            mode = mode | FsMode::PureLambdaIteration;
+        const FsMode mode = LwInternal::gamma_fs_mode(lambdaIterate, frozenRadiation);
 
         return LwInternal::formal_sol_iteration_matrices_impl<SimdType::SSE2>(ctx, mode, params);
     }
@@ -527,9 +525,9 @@ IterationResult formal_sol_SSE2(Context& ctx, bool upOnly, ExtraParams params)
     return LwInternal::formal_sol_impl<SimdType::SSE2>(ctx, mode, params);
 }
 
-IterationResult redistribute_prd_lines_SSE2(Context& ctx, int maxIter, f64 tol, ExtraParams params)
+IterationResult redistribute_prd_lines_SSE2(Context& ctx, int maxIter, f64 tol, bool fsFirst, ExtraParams params)
 {
-    return redistribute_prd_lines_template<SimdType::SSE2>(ctx, maxIter, tol, params);
+    return redistribute_prd_lines_template<SimdType::SSE2>(ctx, maxIter, tol, fsFirst, params);
 }
 
 extern "C"

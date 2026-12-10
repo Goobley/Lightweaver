@@ -342,11 +342,12 @@ cdef extern from "Lightweaver.hpp":
         f64 dt
         vector[F64View2D] nPrev
 
-    cdef IterationResult formal_sol_gamma_matrices(Context& ctx, bool_t lambdaIterate, ExtraParams params) except +
+    cdef IterationResult formal_sol_gamma_matrices(Context& ctx, bool_t lambdaIterate, bool_t frozenRadiation,
+                                                   ExtraParams params) except +
     cdef IterationResult formal_sol(Context& ctx, bool_t upOnly, ExtraParams params) except +
     cdef IterationResult formal_sol_full_stokes(Context& ctx, bool_t updateJ,
                                                 bool_t upOnly, ExtraParams params) except +
-    cdef IterationResult redistribute_prd_lines(Context& ctx, int maxIter, f64 tol, ExtraParams params) except +
+    cdef IterationResult redistribute_prd_lines(Context& ctx, int maxIter, f64 tol, bool_t fsFirst, ExtraParams params) except +
     cdef void stat_eq(Context& ctx, Atom* atom, ExtraParams params) except +
     cdef void stat_eq_impl(Atom* atom) except +
     cdef void time_dependent_update(Context& ctx,  Atom* atomIn,
@@ -357,6 +358,11 @@ cdef extern from "Lightweaver.hpp":
                              const NrTimeDependentData& timeDepData,
                              f64 crswVal,
                              ExtraParams params) except +
+    cdef void nr_system(Context& ctx, vector[Atom*]* atoms,
+                        const vector[F64View3D]& dC,
+                        F64View backgroundNe,
+                        f64 crswVal,
+                        F64View3D dF, F64View2D rhs) except +
     cdef void configure_hprd_coeffs(Context& ctx)
     cdef void configure_hprd_coeffs(Context& ctx, bool_t includeDetailedAtoms)
 
@@ -2926,6 +2932,12 @@ cdef class LwContext:
         The populations of each species in the simulation.
     conserve_charge : bool
         Whether charge is being conserved in the calculations.
+    conserve_pressure : bool
+        Whether pressure is being conserved in the calculations.
+    pressure_target : np.ndarray or None
+        The target total particle density A nh_tot + ne [m-3] for pressure
+        conservation, or None without pressure conservation. Set it with
+        `set_pressure_target`.
     nr_h_only : bool
         Whether H is the only element included in charge conservation
     detailed_atom_prd : bool
@@ -2977,6 +2989,8 @@ cdef class LwContext:
     interp_fn : str, optional
         Name of interpolation function to use in the multi-dimensional formal
         solver. Must be registered with InterpFns.
+    conserve_pressure : bool or float or np.ndarray, optional
+        Pressure conservation (requires charge conservation). Adjust the total hydrogen density to fix the gas pressure (A nh_tot + ne). Built for Promweaver. Conserves to the initial value if set to True, or to a given value if provided as a float/array. Updated by extended the Newton-Raphson charge conservation system, as done in DexRT. Default: None, i.e. nh_tot fixed.
     '''
     cdef Context ctx
     cdef LwAtmosphere atmos
@@ -2988,6 +3002,7 @@ cdef class LwContext:
     cdef list active_atoms
     cdef list detailed_atoms
     cdef public bool_t conserve_charge
+    cdef public object pressure_target
     cdef public bool_t nr_h_only
     cdef public bool_t detailed_atom_prd
     cdef bool_t hprd
@@ -3005,7 +3020,8 @@ cdef class LwContext:
                  background_provider=None,
                  formal_solver=None,
                  interp_fn=None,
-                 fs_iter_scheme=None):
+                 fs_iter_scheme=None,
+                 conserve_pressure=None):
         self.kwargs = {
             'atmos': atmos,
             'spect': spect,
@@ -3020,7 +3036,8 @@ cdef class LwContext:
             'background_provider': background_provider,
             'formal_solver': formal_solver,
             'interp_fn': interp_fn,
-            'fs_iter_scheme': fs_iter_scheme
+            'fs_iter_scheme': fs_iter_scheme,
+            'conserve_pressure': conserve_pressure,
         }
         cdef dict fs_iter_scheme_properties = self.get_fs_iter_scheme_properties(fs_iter_scheme)
 
@@ -3081,6 +3098,50 @@ cdef class LwContext:
 
         self.compute_profiles()
 
+        self.pressure_target = None
+        self.set_pressure_target(conserve_pressure)
+
+    @property
+    def conserve_pressure(self):
+        '''
+        Whether pressure is being conserved (i.e. `pressure_target` is set).
+        '''
+        return self.pressure_target is not None
+
+    def set_pressure_target(self, conserve_pressure):
+        '''
+        Set (or clear) the target for pressure conservation: the total particle
+        density A nh_tot + ne (A the total abundance), i.e.  P / (k T). Requires
+        charge conservation.
+
+        Parameters
+        ----------
+        conserve_pressure : bool or float or np.ndarray or None
+            True to hold the current gas pressure, or the gas pressure to hold
+            [Pa] as a scalar or an array [Nspace]. None or False stops
+            conserving pressure.
+        '''
+        if conserve_pressure is None or conserve_pressure is False:
+            self.pressure_target = None
+            return
+        if not self.conserve_charge:
+            raise ValueError('conserve_pressure needs conserve_charge.')
+
+        atmos = self.atmos
+        if isinstance(conserve_pressure, (bool, np.bool_)):
+            abundance = self.eq_pops.abundance.total_abundance
+            self.pressure_target = abundance * np.asarray(atmos.nh_tot) + np.asarray(atmos.ne)
+            return
+        shape = np.asarray(atmos.ne).shape
+        try:
+            pressure = np.broadcast_to(np.asarray(conserve_pressure, dtype=np.float64), shape)
+        except ValueError:
+            raise ValueError(
+                f'conserve_pressure has shape {np.shape(conserve_pressure)}, expected {shape} '
+                '(or a scalar).'
+            ) from None
+        self.pressure_target = pressure / (Const.KBoltzmann * np.asarray(atmos.temperature))
+
     def __getstate__(self):
         state = {}
         state['kwargs'] = self.kwargs
@@ -3088,6 +3149,7 @@ cdef class LwContext:
         state['active_atoms'] = self.active_atoms
         state['detailed_atoms'] = self.detailed_atoms
         state['conserve_charge'] = self.conserve_charge
+        state['pressure_target'] = self.pressure_target
         state['nr_h_only'] = self.nr_h_only
         state['detailed_atom_prd'] = self.detailed_atom_prd
         state['hprd'] = self.hprd
@@ -3109,6 +3171,7 @@ cdef class LwContext:
         self.active_atoms = state['active_atoms']
         self.detailed_atoms = state['detailed_atoms']
         self.conserve_charge = state['conserve_charge']
+        self.pressure_target = state.get('pressure_target')
         self.nr_h_only = state['nr_h_only']
         self.detailed_atom_prd = state['detailed_atom_prd']
         self.hprd = state['hprd']
@@ -3266,7 +3329,7 @@ cdef class LwContext:
             atom.compute_profiles(polarised=polarised)
 
     cpdef formal_sol_gamma_matrices(self, fix_collisional_rates=False, lambda_iterate=False,
-                                    extra_params=None):
+                                    extra_params=None, frozen_radiation=False):
         '''
         Compute the formal solution across all wavelengths and fill in the
         Gamma matrix for each active atom, allowing the populations to then
@@ -3286,6 +3349,12 @@ cdef class LwContext:
         extra_params : dict, optional
             Dict of extra parameters to be converted through the
             `dict2ExtraParams` function and passed onto the C++ core.
+        frozen_radiation : bool, optional
+            Whether to hold the radiation field fixed (default: False). If True,
+            the Gamma matrices are computed at the current J, whilst J, I, the
+            radiative rates etc are all left at their current values.  This is
+            used to evaluate the statistical equilibrium residual with a
+            perturbed population vector.
 
         Returns
         -------
@@ -3299,9 +3368,13 @@ cdef class LwContext:
 
         cdef LwAtom atom
         cdef np.ndarray[np.double_t, ndim=3] Gamma
-        cdef f64 crswVal = self.crsw_callback()
-        if crswVal == 1.0:
-            self.crsw_done = True
+        cdef f64 crswVal
+        if not frozen_radiation:
+            crswVal = self.crsw_callback()
+            if crswVal == 1.0:
+                self.crsw_done = True
+        else:
+            crswVal = self.crsw_callback.val
 
         for atom in self.active_atoms:
             Gamma = np.asarray(atom.Gamma)
@@ -3312,7 +3385,8 @@ cdef class LwContext:
 
         self.atmos.compute_bcs(self.spect)
 
-        cdef IterationResult maxChange = formal_sol_gamma_matrices(self.ctx, lambda_iterate, params)
+        cdef IterationResult maxChange = formal_sol_gamma_matrices(self.ctx, lambda_iterate,
+                                                                   frozen_radiation, params)
         update = IterationUpdate_from_IterationResult(self, maxChange)
         update.crsw = crswVal
         return update
@@ -3596,6 +3670,8 @@ cdef class LwContext:
         cdef int k
         cdef np.ndarray[np.double_t, ndim=1] deltaNe
 
+        if self.pressure_target is not None and not self.conserve_charge:
+            raise ValueError('Pressure conservation requires conserve_charge.')
         if extra_params is None:
             extra_params = {}
         cdef ExtraParams params = dict2ExtraParams(extra_params)
@@ -3614,7 +3690,11 @@ cdef class LwContext:
 
         if self.conserve_charge:
             neStart = np.copy(self.atmos.ne)
-            self.nr_post_update(ng_update=False, h_only=self.nr_h_only)
+            if self.pressure_target is not None:
+                nhStart = np.copy(self.atmos.nh_tot)
+                self.nr_pressure_post_update(ng_update=False, h_only=self.nr_h_only)
+            else:
+                self.nr_post_update(ng_update=False, h_only=self.nr_h_only)
 
         update = self.rel_diff_ng_accelerate()
         if self.conserve_charge:
@@ -3626,6 +3706,13 @@ cdef class LwContext:
             update.updated_ne = True
             update.dne_max = neDiffMax
             update.dne_max_idx = neDiffMaxIdx
+        if self.conserve_charge and self.conserve_pressure:
+            nhDiff = np.abs((np.asarray(self.atmos.nh_tot) - nhStart)
+                            / np.asarray(self.atmos.nh_tot))
+            nhDiffMaxIdx = nhDiff.argmax()
+            update.updated_nh_tot = True
+            update.dnh_tot_max = nhDiff[nhDiffMaxIdx]
+            update.dnh_tot_max_idx = nhDiffMaxIdx
 
         return update
 
@@ -3661,6 +3748,30 @@ cdef class LwContext:
             nr_post_update(self.ctx, &atomVec, dCVec, f64_view(backgroundNe), td, crsw, params);
         except:
             raise ExplodingMatrixError('Singular Matrix')
+
+    def nr_system(self, atoms, dC, f64[::1] backgroundNe,
+                  f64[:, :, ::1] dF, f64[:, ::1] rhs):
+        '''
+        Set up and return the charge conservation Newton-Raphson system solved
+        by `nr_post_update` at the current state, without solving it.
+        dF [Neqn, Neqn, Nspace] and rhs [Neqn, Nspace] (laid out as Gamma), with
+        dF dx = rhs at each depth k, and unknowns [n of each atom, ne].
+        The arguments are those `nr_system_inputs` prepares.
+        '''
+        cdef f64 crsw = self.crsw_callback.val
+        cdef vector[Atom*] atomVec
+        cdef vector[F64View3D] dCVec
+        cdef LwAtom atom
+
+        atomVec.reserve(len(atoms))
+        for atom in atoms:
+            atomVec.push_back(&atom.atom)
+        dCVec.reserve(len(dC))
+        for c in dC:
+            dCVec.push_back(f64_view_3(c))
+
+        nr_system(self.ctx, &atomVec, dCVec, f64_view(backgroundNe), crsw,
+                  f64_view_3(dF), f64_view_2(rhs))
 
     cpdef update_projections(self):
         '''
@@ -3735,7 +3846,8 @@ cdef class LwContext:
         update = IterationUpdate_from_IterationResult(self, maxChange)
         return update
 
-    cpdef prd_redistribute(self, int max_iter=3, f64 tol=1e-2, extra_params=None):
+    cpdef prd_redistribute(self, int max_iter=3, f64 tol=1e-2, extra_params=None,
+                           bint fs_first=False):
         '''
         Update emission profile ratio rho by computing the scattering integral
         for each prd line. Does not affect the populations, interleave before
@@ -3752,6 +3864,12 @@ cdef class LwContext:
         extra_params : dict, optional
             Dict of extra parameters to be converted through the
             `dict2ExtraParams` function and passed onto the C++ core.
+        fs_first : bool, optional
+            Whether each sub-iteration starts with the formal solution (over
+            the PRD wavelengths) for the current rho and populations, then
+            computes the new rho from it. By default, each sub-iteration
+            computes the new rho from the existing J and rates, then updates
+            these with a formal solution. (Default: False).
 
         Returns
         -------
@@ -3763,7 +3881,7 @@ cdef class LwContext:
             extra_params = {"include_detailed_atoms": self.detailed_atom_prd}
         cdef ExtraParams params = dict2ExtraParams(extra_params)
 
-        cdef IterationResult prdIter = redistribute_prd_lines(self.ctx, max_iter, tol, params)
+        cdef IterationResult prdIter = redistribute_prd_lines(self.ctx, max_iter, tol, fs_first, params)
         update = IterationUpdate_from_IterationResult(self, prdIter)
         return update
 
@@ -3915,6 +4033,9 @@ cdef class LwContext:
             args['init_sol'] = init_sol
         if conserve_charge is not None:
             args['conserve_charge'] = conserve_charge
+        if not args['conserve_charge']:
+            # NOTE(cmo): Pressure conservation requires charge conservation.
+            args['conserve_pressure'] = None
         if nr_h_only is not None:
             args['nr_h_only'] = nr_h_only
         if detailed_atom_prd is not None:
@@ -3946,6 +4067,8 @@ cdef class LwContext:
         # imports this module before defining it.
         from lightweaver import Context
         ctx = Context(**args)
+        if atmos is None and ctx.pressure_target is not None and sd.get('pressure_target') is not None:
+            ctx.pressure_target = np.copy(sd['pressure_target'])
 
         if fromScratch:
             return ctx

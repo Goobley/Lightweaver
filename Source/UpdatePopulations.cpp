@@ -47,7 +47,7 @@ void stat_eq_impl(Atom* atomIn, ExtraParams params,
 }
 
 void stat_eq(Context& ctx,  Atom* atom, ExtraParams params,
-             int spaceStart, int spaceEnd) 
+             int spaceStart, int spaceEnd)
 {
     return ctx.iterFns.stat_eq(atom, params, spaceStart, spaceEnd);
 }
@@ -289,6 +289,103 @@ void Ftd(int k, const NrTimeDependentData& timeDepData,
     F(Neqn - 1) -= backgroundNe;
 }
 
+// Build the NR system at depth k s.t. dF dx = Fg
+void nr_assemble(const Context& ctx, const std::vector<Atom*>& atoms,
+                 const std::vector<F64View3D>& dC,
+                 f64 backgroundNe,
+                 const NrTimeDependentData& timeDepData,
+                 f64 crswVal,
+                 int k, F64View2D dF, F64View Fg)
+{
+    const bool fdCollisionRates = dC.size() > 0;
+    const bool timeDep = (timeDepData.nPrev.size() != 0);
+    const int Neqn = Fg.shape(0);
+    const f64 theta = 1.0;
+
+    dF.fill(0.0);
+    if (timeDep)
+    {
+        Ftd(k, timeDepData, ctx.atmos->ne(k), backgroundNe, atoms, Fg);
+    }
+    else
+    {
+        F(k, ctx.atmos->ne(k), backgroundNe, atoms, Fg);
+    }
+
+    int start = 0;
+    for (int a = 0; a < atoms.size(); ++a)
+    {
+        const Atom* atom = atoms[a];
+        for (int l = 0; l < atom->Nlevel; ++l)
+        {
+            for (int ll = 0; ll < atom->Nlevel; ++ll)
+            {
+                dF(start+l, start+ll) = -atom->Gamma(l, ll, k);
+            }
+        }
+
+        if (timeDep)
+        {
+            for (int l = 0; l < atom->Nlevel; ++l)
+            {
+                for (int ll = 0; ll < atom->Nlevel; ++ll)
+                {
+                    dF(start+l, start+ll) *= -theta * timeDepData.dt;
+                }
+            }
+            for (int l = 0; l < atom->Nlevel; ++l)
+            {
+                dF(start+l, start+l) -= 1.0;
+            }
+        }
+
+        for (int tIdx = 0; tIdx < atom->Ntrans; ++tIdx)
+        {
+            const Transition* t = atom->trans[tIdx];
+            if (t->type == TransitionType::CONTINUUM)
+            {
+                f64 preconRji = atom->Gamma(t->i, t->j, k) - crswVal * atom->C(t->i, t->j, k);
+                f64 entry = -(preconRji / ctx.atmos->ne(k)) * atom->n(t->j, k);
+                if (timeDep)
+                {
+                    entry *= -theta * timeDepData.dt;
+                }
+                dF(start + t->i, Neqn-1) += entry;
+            }
+        }
+
+        if (fdCollisionRates)
+        {
+            for (int i = 0; i < atom->Nlevel; ++i)
+            {
+                f64 entry = 0.0;
+                for (int ll = 0; ll < atom->Nlevel; ++ll)
+                {
+                    entry -= dC[a](i, ll, k) * atom->n(ll, k);
+                }
+                if (timeDep)
+                {
+                    entry *= -theta * timeDepData.dt;
+                }
+                dF(start + i, Neqn-1) += entry;
+            }
+        }
+
+        dF(start + atom->Nlevel-1).fill(0.0);
+        for (int ll = 0; ll < atom->Nlevel; ++ll)
+        {
+            dF(start + atom->Nlevel-1, start+ll) = 1.0;
+            dF(Neqn-1, start+ll) = -atom->stages(ll);
+        }
+        start += atom->Nlevel;
+    }
+    dF(Neqn-1, Neqn-1) = 1.0;
+    for (int i = 0; i < Neqn; ++i)
+    {
+        Fg(i) *= -1.0;
+    }
+}
+
 void nr_post_update_impl(Context& ctx, std::vector<Atom*>* atoms,
                          const std::vector<F64View3D>& dC,
                          F64View backgroundNe,
@@ -297,11 +394,11 @@ void nr_post_update_impl(Context& ctx, std::vector<Atom*>* atoms,
                          ExtraParams params,
                          int spaceStart, int spaceEnd)
 {
-    const bool fdCollisionRates = dC.size() > 0;
-    const bool timeDep = (timeDepData.nPrev.size() != 0);
     int Nlevel = 0;
     for (Atom* atom : *atoms)
+    {
         Nlevel += atom->Nlevel;
+    }
     const int Neqn = Nlevel + 1;
     if (spaceStart < 0 && spaceEnd < 0)
     {
@@ -310,76 +407,15 @@ void nr_post_update_impl(Context& ctx, std::vector<Atom*>* atoms,
     }
 
     F64Arr2D dF(0.0, Neqn, Neqn);
-    F64Arr Fnew(0.0, Neqn);
     F64Arr Fg(0.0, Neqn);
 
-    const f64 theta = 1.0;
     for (int k = spaceStart; k < spaceEnd; ++k)
     {
-        dF.fill(0.0);
-        if (timeDep)
-            Ftd(k, timeDepData, ctx.atmos->ne(k), backgroundNe(k), *atoms, Fg);
-        else
-            F(k, ctx.atmos->ne(k), backgroundNe(k), *atoms, Fg);
-
-        int start = 0;
-        for (int a = 0; a < atoms->size(); ++a)
-        {
-            Atom* atom = (*atoms)[a];
-            for (int l = 0; l < atom->Nlevel; ++l)
-                for (int ll = 0; ll < atom->Nlevel; ++ll)
-                    dF(start+l, start+ll) = -atom->Gamma(l, ll, k);
-
-            if (timeDep)
-            {
-                for (int l = 0; l < atom->Nlevel; ++l)
-                    for (int ll = 0; ll < atom->Nlevel; ++ll)
-                        dF(start+l, start+ll) *= -theta * timeDepData.dt;
-                for (int l = 0; l < atom->Nlevel; ++l)
-                    dF(start+l, start+l) -= 1.0;
-            }
-
-            for (int tIdx = 0; tIdx < atom->Ntrans; ++tIdx)
-            {
-                Transition* t = atom->trans[tIdx];
-                if (t->type == TransitionType::CONTINUUM)
-                {
-                    f64 preconRji = atom->Gamma(t->i, t->j, k) - crswVal * atom->C(t->i, t->j, k);
-                    f64 entry = -(preconRji / ctx.atmos->ne(k)) * atom->n(t->j, k);
-                    if (timeDep)
-                        entry *= -theta * timeDepData.dt;
-                    dF(start + t->i, Neqn-1) += entry;
-                }
-            }
-
-            if (fdCollisionRates)
-            {
-                for (int i = 0; i < atom->Nlevel; ++i)
-                {
-                    f64 entry = 0.0;
-                    for (int ll = 0; ll < atom->Nlevel; ++ll)
-                        entry -= dC[a](i, ll, k) * atom->n(ll, k);
-                    if (timeDep)
-                        entry *= -theta * timeDepData.dt;
-                    dF(start + i, Neqn-1) += entry;
-                }
-            }
-
-            dF(start + atom->Nlevel-1).fill(0.0);
-            for (int ll = 0; ll < atom->Nlevel; ++ll)
-            {
-                dF(start + atom->Nlevel-1, start+ll) = 1.0;
-                dF(Neqn-1, start+ll) = -atom->stages(ll);
-            }
-            start += atom->Nlevel;
-        }
-        dF(Neqn-1, Neqn-1) = 1.0;
-        for (int i = 0; i < Neqn; ++i)
-            Fg(i) *= -1.0;
+        nr_assemble(ctx, *atoms, dC, backgroundNe(k), timeDepData, crswVal, k, dF, Fg);
 
         solve_lin_eq(dF, Fg);
 
-        start = 0;
+        int start = 0;
         for (int a = 0; a < atoms->size(); ++a)
         {
             Atom* atom = (*atoms)[a];
@@ -390,6 +426,29 @@ void nr_post_update_impl(Context& ctx, std::vector<Atom*>* atoms,
             start += atom->Nlevel;
         }
         ctx.atmos->ne(k) += Fg(Neqn-1);
+    }
+}
+
+void nr_system(Context& ctx, std::vector<Atom*>* atoms,
+               const std::vector<F64View3D>& dC,
+               F64View backgroundNe,
+               f64 crswVal,
+               F64View3D dF, F64View2D rhs)
+{
+    // NOTE(cmo): dF [Neqn, Neqn, Nspace] and rhs [Neqn, Nspace], laid out as
+    // Gamma, which requires some shuffles.
+    const NrTimeDependentData noTimeDep{};
+    const int Neqn = rhs.shape(0);
+    F64Arr2D dFk(0.0, Neqn, Neqn);
+    F64Arr Fk(0.0, Neqn);
+    for (int k = 0; k < ctx.atmos->Nspace; ++k) {
+        nr_assemble(ctx, *atoms, dC, backgroundNe(k), noTimeDep, crswVal, k, dFk, Fk);
+        for (int i = 0; i < Neqn; ++i) {
+            rhs(i, k) = Fk(i);
+            for (int j = 0; j < Neqn; ++j) {
+                dF(i, j, k) = dFk(i, j);
+            }
+        }
     }
 }
 

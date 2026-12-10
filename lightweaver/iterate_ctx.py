@@ -1,8 +1,9 @@
 import time
-from typing import TYPE_CHECKING, Optional, Type
+from typing import TYPE_CHECKING, Callable, List, Optional, Tuple, Type, Union
 
 from .deprecation import accepts_old_kwargs, deprecated_names
 from .iteration_update import IterationUpdate
+from .jfnk import JfnkOptions, JfnkSolver
 
 if TYPE_CHECKING:
     from . import Context
@@ -101,7 +102,7 @@ def iterate_ctx_se(
     Nscatter: int = 3,
     max_iter: int = 2000,
     prd: bool = False,
-    J_tol: float = 5e-3,
+    J_tol: Optional[float] = None,
     pops_tol: float = 1e-3,
     rho_tol: Optional[float] = None,
     prd_iter_tol: float = 1e-2,
@@ -110,6 +111,9 @@ def iterate_ctx_se(
     quiet: bool = False,
     convergence: Optional[Type[ConvergenceCriteria]] = None,
     return_final_convergence: bool = False,
+    method: str = 'mali',
+    jfnk_options: Optional[JfnkOptions] = None,
+    update_model: Optional[Callable[['Context', bool], None]] = None,
 ):
     """
     Iterate a configured Context towards statistical equilibrium solution.
@@ -129,7 +133,8 @@ def iterate_ctx_se(
         (default: False).
     J_tol: float, optional
         The maximum relative change in J from one iteration to the next
-        (default: 5e-3).
+        (default: 5e-3 for the 'mali' method and ignored for the 'jfnk' method
+        unless provided).
     pops_tol: float, optional
         The maximum relative change in an atomic population from one iteration
         to the next (default: 1e-3).
@@ -139,7 +144,8 @@ def iterate_ctx_se(
         will not be considered in judging convergence (default: None).
     prd_iter_tol: float, optional
         The maximum relative change in rho for a PRD line below which PRD
-        subiterations will cease for this iteration (default: 1e-2).
+        subiterations will cease for this iteration (default: 1e-2). Early
+        stopping ignored by 'jfnk' method.
     max_prd_sub_iter : int, optional
         The maximum number of PRD subiterations to make, whether or not rho has
         reached the tolerance of prd_iter_tol (which isn't necessary every
@@ -158,6 +164,20 @@ def iterate_ctx_se(
         Whether to return the IterationUpdate objects used in the final
         convergence decision, if True, these will be returned in a list as the
         second return value. (Default: False).
+    method : str, optional
+        The iteration method, 'mali' or 'jfnk' (default: 'mali'). 'jfnk'
+        iterates with MALI until the population change falls below
+        `jfnk_options.switch_change`, then switches to Jacobian-free
+        Newton-Krylov iterations preconditioned by MALI (see
+        `lightweaver.jfnk`).
+    jfnk_options : JfnkOptions, optional
+        The options of the 'jfnk' method (default: `JfnkOptions()`).
+    update_model : callable(Context, bool), optional
+        Called after each full iteration that has not converged (after the
+        population and PRD updates), to update the model, e.g. the height scale
+        of a hydrostatic atmosphere. It receives the context and whether this
+        iteration is being printed in case it wants to log (default: None).
+        Mostly present for Promweaver.
 
     Returns
     -------
@@ -166,6 +186,13 @@ def iterate_ctx_se(
     finalIterationUpdates : List[IterationUpdate], optional
         The final IterationUpdates computed, if requested by `return_final_convergence`.
     """
+
+    if method not in ('mali', 'jfnk'):
+        raise ValueError(f"Unknown iteration method '{method}' (expected 'mali' or 'jfnk').")
+    if jfnk_options is None:
+        jfnk_options = JfnkOptions()
+    if J_tol is None:
+        J_tol = 5e-3 if method == 'mali' else float('inf')
 
     prevPrint = 0.0
     printNow = True
@@ -178,8 +205,48 @@ def iterate_ctx_se(
     # parameter names keep working.
     conv = convergence(ctx, J_tol, pops_tol, rho_tol)
 
+    stepper: Union[MaliIteration, JfnkIteration] = MaliIteration(
+        ctx, max_prd_sub_iter=max_prd_sub_iter, prd_iter_tol=prd_iter_tol
+    )
+
+    def final_report(converged: bool):
+        final_updates = [u for u in (J_update, pops_update, dRhoUpdate) if u is not None]
+        if not quiet:
+            duration = time.time() - startTime
+            line = '-' * 80
+            if converged and printNow:
+                print('Final Iteration shown above.')
+            else:
+                print(line)
+                print(f'Final Iteration: {it}')
+                print(line)
+                for update in final_updates:
+                    print(update.compact_representation())
+            print(line)
+            if converged:
+                print(
+                    f'Context converged to statistical equilibrium in {it}'
+                    f' iterations after {duration:.2f} s.'
+                )
+            else:
+                print(
+                    f'Context FAILED to converge to statistical equilibrium after {it}'
+                    f' iterations (took {duration:.2f} s).'
+                )
+            summary = stepper.summary()
+            if summary is not None:
+                print(summary)
+            print(line)
+        if return_final_convergence:
+            return it, final_updates
+        return it
+
+    it = 0
+    J_update: Optional[IterationUpdate] = None
+    pops_update: Optional[IterationUpdate] = None
+    dRhoUpdate: Optional[IterationUpdate] = None
     for it in range(max_iter):
-        J_update: IterationUpdate = ctx.formal_sol_gamma_matrices()
+        J_update = stepper.formal_solution()
         if not quiet and (alwaysPrint or ((now := time.time()) >= prevPrint + print_interval)):
             printNow = True
             if not alwaysPrint:
@@ -196,73 +263,149 @@ def iterate_ctx_se(
             printNow = False
             continue
 
-        pops_update: IterationUpdate = ctx.stat_equil()
+        pops_update, log_lines = stepper.update_pops(verbose=not quiet and printNow)
         if not quiet and printNow:
             print(pops_update.compact_representation())
+            for log_line in log_lines:
+                print(log_line)
 
-        dRhoUpdate: Optional[IterationUpdate]
+        dRhoUpdate = None
         if prd:
-            dRhoUpdate = ctx.prd_redistribute(max_iter=max_prd_sub_iter, tol=prd_iter_tol)
+            dRhoUpdate = stepper.prd_redistribute()
             if not quiet and printNow and dRhoUpdate is not None:
                 print(dRhoUpdate.compact_representation())
-        else:
-            dRhoUpdate = None
 
-        terminate = conv.is_converged(J_update, pops_update, dRhoUpdate)
+        converged = conv.is_converged(J_update, pops_update, dRhoUpdate)
+        # NOTE(cmo): Ensure we're out of the lambda iteration window before
+        # we're _truly_ converged.
+        if converged and it > Nscatter + 1:
+            return final_report(converged=True)
 
-        if terminate:
-            if not quiet:
-                endTime = time.time()
-                duration = endTime - startTime
-                line = '-' * 80
-                if printNow:
-                    print('Final Iteration shown above.')
-                else:
-                    print(line)
-                    print(f'Final Iteration: {it}')
-                    print(line)
-                    print(J_update.compact_representation())
-                    print(pops_update.compact_representation())
-                    if prd and dRhoUpdate is not None:
-                        print(dRhoUpdate.compact_representation())
-                print(line)
-                print(
-                    f'Context converged to statistical equilibrium in {it}'
-                    f' iterations after {duration:.2f} s.'
-                )
-                print(line)
-            if return_final_convergence:
-                finalConvergence = [J_update, pops_update]
-                if prd and dRhoUpdate is not None:
-                    finalConvergence.append(dRhoUpdate)
-                return it, finalConvergence
-            else:
-                return it
+        if update_model is not None:
+            update_model(ctx, not quiet and printNow)
+
+        if (
+            method == 'jfnk'
+            and isinstance(stepper, MaliIteration)
+            and not any(pops_update.ng_accelerated)
+            and pops_update.dpops_max < jfnk_options.switch_change
+        ):
+            # NOTE(cmo): Move to JFNK iteration
+            solver = JfnkSolver(ctx, jfnk_options, prd=prd)
+            stepper = JfnkIteration(solver, pops_tol)
+            if not quiet and printNow:
+                print('    (Switching to JFNK)')
 
         # NOTE(cmo): reset print state
         printNow = False
-    else:
-        if not quiet:
-            line = '-' * 80
-            endTime = time.time()
-            duration = endTime - startTime
-            print(line)
-            print(f'Final Iteration: {it}')
-            print(line)
-            print(J_update.compact_representation())
-            print(pops_update.compact_representation())
-            if prd and dRhoUpdate is not None:
-                print(dRhoUpdate.compact_representation())
-            print(line)
-            print(
-                f'Context FAILED to converge to statistical equilibrium after {it}'
-                f' iterations (took {duration:.2f} s).'
-            )
-            print(line)
-        if return_final_convergence:
-            finalConvergence = [J_update, pops_update]
-            if prd and dRhoUpdate is not None:
-                finalConvergence.append(dRhoUpdate)
-            return it, finalConvergence
+
+    return final_report(converged=False)
+
+
+class MaliIteration:
+    """
+    Wrapper around MALI in a form similar to JFNK to simplify iteration code.
+
+    Parameters
+    ----------
+    ctx : Context
+        The context.
+    max_prd_sub_iter : int, optional
+        The maximum number of PRD sub-iterations (default: 3).
+    prd_iter_tol : float, optional
+        The tolerance on rho in the sub-iterations (default: 1e-2).
+    """
+
+    def __init__(
+        self,
+        ctx: 'Context',
+        max_prd_sub_iter: int = 3,
+        prd_iter_tol: float = 1e-2,
+    ):
+        self.ctx = ctx
+        self.max_prd_sub_iter = max_prd_sub_iter
+        self.prd_iter_tol = prd_iter_tol
+
+    def formal_solution(self) -> IterationUpdate:
+        """
+        Perform a formal solution, and return the change in J.
+        """
+        return self.ctx.formal_sol_gamma_matrices()
+
+    def update_pops(self, verbose: bool = False) -> Tuple[IterationUpdate, List[str]]:
+        """
+        Update the populations towards statistical equilibrium, and return any
+        lines to log.
+        """
+        return self.ctx.stat_equil(), []
+
+    def prd_redistribute(self) -> Optional[IterationUpdate]:
+        """
+        Perform the PRD scattering integral.
+        """
+        return self.ctx.prd_redistribute(max_iter=self.max_prd_sub_iter, tol=self.prd_iter_tol)
+
+    def summary(self) -> Optional[str]:
+        """
+        Anything else to report at the end of the iteration.
+        """
+        return None
+
+
+class JfnkIteration:
+    """
+    Wrapper for the JFNK iteration compatible with MaliIteration.
+
+    Parameters
+    ----------
+    solver : JfnkSolver
+        The solver object.
+    pops_tol : float
+        The population convergence relative tolerance.
+    """
+
+    def __init__(self, solver: JfnkSolver, pops_tol: float):
+        self.solver = solver
+        self.pops_tol = pops_tol
+        self.pops_update: Optional[IterationUpdate] = None
+
+    def formal_solution(self) -> IterationUpdate:
+        """
+        Perform a formal solution, and return the change in J.
+        """
+        J_update, self.pops_update = self.solver.begin_step()
+        return J_update
+
+    def update_pops(self, verbose: bool = False) -> Tuple[IterationUpdate, List[str]]:
+        """
+        Update the populations towards statistical equilibrium, and return any
+        lines to log.
+        """
+        lines: List[str] = []
+        if self.pops_update.dpops_max < self.pops_tol:
+            # NOTE(cmo): The residual indicates we have converged, so just apply the MALI step to not waste the formal solution.
+            self.solver.mali_step()
         else:
-            return it
+            # NOTE(cmo): Do a full newton step, performing extra inner Krylov
+            # steps as needed.
+            self.solver.newton_step(log=lines.append if verbose else None)
+        return self.pops_update, lines
+
+    def prd_redistribute(self) -> IterationUpdate:
+        """
+        Perform the PRD scattering integral.
+        """
+        return self.solver.prd_redistribute()
+
+    def summary(self) -> Optional[str]:
+        """
+        Anything else to report at the end of the iteration.
+        """
+        return jfnk_summary(self.solver)
+
+
+def jfnk_summary(solver: JfnkSolver) -> str:
+    return (
+        f'JFNK: {solver.num_newton} Newton iterations, {solver.num_krylov} extra'
+        f' formal solutions (Krylov), {solver.num_fallback} MALI fallbacks.'
+    )

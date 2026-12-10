@@ -34,7 +34,7 @@ from .iteration_update import IterationUpdate
 from .LwCompiled import LwContext
 from .molecule import MolecularTable
 from .multi import read_multi_atmos
-from .nr_update import nr_post_update
+from .nr_update import nr_post_update, nr_pressure_post_update
 from .utils import (
     ConvergenceError,
     CrswIterator,
@@ -84,6 +84,7 @@ class Context(LwContext):
         formal_solver=None,
         interp_fn=None,
         fs_iter_scheme=None,
+        conserve_pressure=None,
     ):
         super().__init__(
             atmos,
@@ -101,6 +102,7 @@ class Context(LwContext):
             formal_solver=formal_solver,
             interp_fn=interp_fn,
             fs_iter_scheme=fs_iter_scheme,
+            conserve_pressure=conserve_pressure,
         )
 
 
@@ -132,3 +134,4 @@ Context.construct_from_state_dict_with = staticmethod(
     accepts_old_kwargs(LwContext.construct_from_state_dict_with)
 )
 setattr(Context, 'nr_post_update', nr_post_update)
+setattr(Context, 'nr_pressure_post_update', nr_pressure_post_update)

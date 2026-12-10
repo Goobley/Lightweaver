@@ -666,18 +666,15 @@ void piecewise_besser_1d(FormalData* fd, int la, int mu, bool toObs, const F64Vi
 }
 }
 
-IterationResult formal_sol_iteration_matrices_scalar(Context& ctx, bool lambdaIterate, ExtraParams params)
+IterationResult formal_sol_iteration_matrices_scalar(Context& ctx, bool lambdaIterate, bool frozenRadiation, ExtraParams params)
 {
-    FsMode mode = (FsMode::UpdateJ | FsMode::UpdateRates);
-    if (lambdaIterate)
-        mode = mode | FsMode::PureLambdaIteration;
-
+    const FsMode mode = LwInternal::gamma_fs_mode(lambdaIterate, frozenRadiation);
     return LwInternal::formal_sol_iteration_matrices_impl<SimdType::Scalar>(ctx, mode, params);
 }
 
-IterationResult formal_sol_gamma_matrices(Context& ctx, bool lambdaIterate, ExtraParams params)
+IterationResult formal_sol_gamma_matrices(Context& ctx, bool lambdaIterate, bool frozenRadiation, ExtraParams params)
 {
-    return ctx.iterFns.fs_iter(ctx, lambdaIterate, params);
+    return ctx.iterFns.fs_iter(ctx, lambdaIterate, frozenRadiation, params);
 }
 
 IterationResult formal_sol_scalar(Context& ctx, bool upOnly, ExtraParams params)

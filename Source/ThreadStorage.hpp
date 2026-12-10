@@ -174,6 +174,7 @@ struct IntensityCoreFactory
     IntensityCoreData* new_intensity_core();
     IntensityCoreData* single_thread_intensity_core();
     void accumulate_JRest();
+    void accumulate_Gamma();
     void accumulate_Gamma_rates();
     void accumulate_prd_rates(bool includeDetailedAtoms);
     void accumulate_Gamma_rates_parallel(Context& ctx);
@@ -191,6 +192,7 @@ struct IterationCores
     ~IterationCores();
 
     void initialise(IntensityCoreFactory* fac, int Nthreads);
+    void accumulate_Gamma();
     void accumulate_Gamma_rates();
     void accumulate_prd_rates(bool includeDetailedAtoms);
     void accumulate_Gamma_rates_parallel(Context& ctx);

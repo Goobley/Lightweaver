@@ -4,6 +4,7 @@ from ._renames import NR_DICT_KEY_RENAMES
 from .atomic_set import lte_pops
 from .atomic_table import PeriodicTable
 from .deprecation import accepts_old_kwargs, remap_old_keys
+from .utils import ExplodingMatrixError
 
 
 @accepts_old_kwargs
@@ -59,43 +60,8 @@ def nr_post_update(
     if ng_update is None:
         ng_update = self.conserve_charge
 
-    atoms = self.active_atoms[:1] if h_only else self.active_atoms
-    crswVal = self.crsw_callback.val
-
-    if h_only:
-        backgroundAtoms = [
-            model for model in self.kwargs['spect'].rad_set if model.element != PeriodicTable[1]
-        ]
-    else:
-        backgroundAtoms = (
-            self.kwargs['spect'].rad_set.detailed_atoms + self.kwargs['spect'].rad_set.passive_atoms
-        )
-
-    backgroundNe = np.zeros_like(self.atmos.ne)
-    for atomModel in backgroundAtoms:
-        lteStages = np.array([l.stage for l in atomModel.levels])
-        atom = self.kwargs['eq_pops'].atomic_pops[atomModel.element]
-        backgroundNe += (lteStages[:, None] * atom.n[:, :]).sum(axis=0)
-
+    atoms, dC, backgroundNe = nr_system_inputs(self, fd_collision_rates, h_only)
     neStart = np.copy(self.atmos.ne)
-
-    dC = []
-    if fd_collision_rates:
-        for atom in atoms:
-            atom.compute_collisions(fill_diagonal=True)
-            Cprev = np.copy(atom.C)
-            pertSize = 1e-4
-            pert = neStart * pertSize
-            self.atmos.ne[:] += pert
-            nStarPrev = np.copy(atom.n_star)
-            atom.n_star[:] = lte_pops(
-                atom.atomic_model, self.atmos.temperature, self.atmos.ne, atom.n_total
-            )
-            atom.compute_collisions(fill_diagonal=True)
-            self.atmos.ne[:] = neStart
-            atom.n_star[:] = nStarPrev
-            dC.append(crswVal * (atom.C - Cprev) / pert)
-            atom.C[:] = Cprev
 
     if time_dependent_data is not None:
         time_dependent_data = remap_old_keys(
@@ -121,4 +87,214 @@ def nr_post_update(
     update.updated_ne = True
     update.dne_max = neDiffMax
     update.dne_max_idx = neDiffMaxIdx
+    return update
+
+
+def nr_system_inputs(ctx, fd_collision_rates=True, h_only=False):
+    """
+    The inputs of the charge conservation system at the current state: the atoms
+    it updates, the finite-difference derivative of their collisional rates with
+    respect to ne, and the electron density contributed by all other species.
+
+    Parameters
+    ----------
+    ctx : Context
+        The context.
+    fd_collision_rates : bool, optional
+        Whether to compute the collisional rate derivatives (default: True).
+    h_only : bool, optional
+        Whether only hydrogen takes part (default: False).
+
+    Returns
+    -------
+    atoms : list of LwAtom
+        The atoms of the system, in order.
+    dC : list of np.ndarray
+        The derivatives of the collisional rates [Nlevel, Nlevel, Nspace] of
+        each atom.
+    backgroundNe : np.ndarray
+        The electron density from the other species [Nspace].
+    """
+    atoms = ctx.active_atoms[:1] if h_only else ctx.active_atoms
+    crswVal = ctx.crsw_callback.val
+
+    rad_set = ctx.kwargs['spect'].rad_set
+    if h_only:
+        backgroundAtoms = [model for model in rad_set if model.element != PeriodicTable[1]]
+    else:
+        backgroundAtoms = rad_set.detailed_atoms + rad_set.passive_atoms
+
+    backgroundNe = np.zeros_like(ctx.atmos.ne)
+    for atomModel in backgroundAtoms:
+        lteStages = np.array([l.stage for l in atomModel.levels])
+        atom = ctx.eq_pops.atomic_pops[atomModel.element]
+        backgroundNe += (lteStages[:, None] * atom.n[:, :]).sum(axis=0)
+
+    neStart = np.copy(ctx.atmos.ne)
+
+    dC = []
+    if fd_collision_rates:
+        for atom in atoms:
+            # NOTE(cmo): atom.C should be restored to a version with 0 diagonal
+            # to keep the PRD depopulation rate correct.
+            Centry = np.copy(atom.C)
+            atom.compute_collisions(fill_diagonal=True)
+            Cprev = np.copy(atom.C)
+            pertSize = 1e-4
+            pert = neStart * pertSize
+            ctx.atmos.ne[:] += pert
+            nStarPrev = np.copy(atom.n_star)
+            atom.n_star[:] = lte_pops(
+                atom.atomic_model, ctx.atmos.temperature, ctx.atmos.ne, atom.n_total
+            )
+            atom.compute_collisions(fill_diagonal=True)
+            ctx.atmos.ne[:] = neStart
+            atom.n_star[:] = nStarPrev
+            dC.append(crswVal * (atom.C - Cprev) / pert)
+            # Restore original C.
+            atom.C[:] = Centry
+    return atoms, dC, backgroundNe
+
+
+def nr_pressure_system(ctx, atoms, dC, background_ne):  # noqa: N803
+    """
+    Construct the Newton-Raphson system for charge and pressure conservation,
+    extended from `nr_post_update` to include pressure conservation.
+
+    Parameters
+    ----------
+    ctx : Context
+        The context.
+    atoms, dC, background_ne
+        The inputs of the system (see `nr_system_inputs`).
+
+    Returns
+    -------
+    jacobian : np.ndarray
+        [Neqn, Neqn, Nspace] (laid out as Gamma), with unknowns [n of each
+        atom in turn, ne, nh_tot].
+    rhs : np.ndarray
+        [Neqn, Nspace] -F such that the update d is the solution of jacobian d =
+        rhs at each depth.
+    """
+    # NOTE(cmo): Number of equations in the charge conservation system
+    Ncc = sum(a.n.shape[0] for a in atoms) + 1
+    # NOTE(cmo): Rows/columns of the charge and pressure equations.
+    charge = Ncc - 1
+    pressure = Ncc
+    Nspace = np.asarray(ctx.atmos.ne).shape[0]
+    jac = np.zeros((Ncc, Ncc, Nspace))
+    rhs_nr = np.zeros((Ncc, Nspace))
+    ctx.nr_system(atoms, dC, background_ne, jac, rhs_nr)
+
+    nh_tot = np.asarray(ctx.atmos.nh_tot)
+    ne = np.asarray(ctx.atmos.ne)
+    abundance = ctx.eq_pops.abundance.total_abundance
+    jacobian = np.zeros((Ncc + 1, Ncc + 1, Nspace))
+    jacobian[:Ncc, :Ncc] = jac
+    start = 0
+    for atom in atoms:
+        Nlevel = atom.n.shape[0]
+        # NOTE(cmo): Atom conservation row response to nh_tot
+        jacobian[start + Nlevel - 1, pressure] = -np.asarray(atom.n_total) / nh_tot
+        start += Nlevel
+    # NOTE(cmo): Charge response to nh_tot
+    jacobian[charge, pressure] = -background_ne / nh_tot
+    # NOTE(cmo): Pressure row: A nh_tot + ne = n_target
+    jacobian[pressure, charge] = 1.0
+    jacobian[pressure, pressure] = abundance
+
+    rhs = np.zeros((Ncc + 1, Nspace))
+    rhs[:Ncc] = rhs_nr
+    rhs[pressure] = -(abundance * nh_tot + ne - ctx.pressure_target)
+    return jacobian, rhs
+
+
+def refresh_profiles(ctx):
+    """
+    Recompute the line profiles (and flag the PRD gII as stale).
+    """
+    ctx.compute_profiles()
+    for atom in ctx.active_atoms + ctx.detailed_atoms:
+        for t in atom.trans:
+            t.recompute_gII()
+
+
+def nr_pressure_post_update(ctx, fd_collision_rates=True, h_only=False, ng_update=None):
+    """
+    Compute Newton-Raphson update of charge and pressure conservation. Is attached to the context. Updates the profiles after each step.
+
+    Parameters
+    ----------
+    ctx : Context
+        The context.
+    fd_collision_rates : bool, optional
+        Whether to use a finite difference approximation to the collisional
+        rates to find the population gradient WRT ne (default: True i.e. use
+        finite-difference, if False, collisional rates are ignored for this
+        process.)
+    h_only : bool, optional
+        Whether to ignore atoms other than H in this system (default: False).
+    ng_update : bool, optional
+        Whether to apply Ng Acceleration (default: None, to apply automatic
+        behaviour), as for `nr_post_update`.
+
+    Returns
+    -------
+    update : IterationUpdate
+        The changes of the populations, ne, and nh_tot.
+    """
+    if ctx.active_atoms[0].element != PeriodicTable[1]:
+        raise ValueError('Calling nr_pressure_post_update without Hydrogen active.')
+    if ng_update is None:
+        ng_update = ctx.conserve_charge
+
+    atoms, dC, background_ne = nr_system_inputs(ctx, fd_collision_rates, h_only)
+    jacobian, rhs = nr_pressure_system(ctx, atoms, dC, background_ne)
+    try:
+        # NOTE(cmo): Batched over depth (the leading axis for solve).
+        d = np.linalg.solve(np.moveaxis(jacobian, 2, 0), rhs.T[..., None])[..., 0].T
+    except np.linalg.LinAlgError:
+        raise ExplodingMatrixError('Singular Matrix') from None
+
+    atmos = ctx.atmos
+    ne = np.asarray(atmos.ne)
+    nh_tot = np.asarray(atmos.nh_tot)
+    start = 0
+    for atom in atoms:
+        Nlevel = atom.n.shape[0]
+        atom.n[...] += d[start : start + Nlevel]
+        start += Nlevel
+    new_ne = ne + d[start]
+    new_nh_tot = nh_tot + d[start + 1]
+
+    if np.any(new_ne <= 0.0) or np.any(new_nh_tot <= 0.0):
+        raise ValueError('Charge and pressure conservation drove ne or nh_tot non-positive.')
+
+    ratio = new_nh_tot / nh_tot
+    for atom in ctx.active_atoms:
+        if not any(atom is a for a in atoms):
+            atom.n[...] *= ratio[None, :]
+    dne = np.abs(d[start] / new_ne)
+    dnh = np.abs(d[start + 1] / new_nh_tot)
+    ne[:] = new_ne
+    nh_tot[:] = new_nh_tot
+
+    ctx.eq_pops.update_lte_atoms_hmin_pops(
+        atmos.py_atmos, conserve_charge=False, update_totals=True, quiet=True
+    )
+    refresh_profiles(ctx)
+
+    if ng_update:
+        update = ctx.rel_diff_ng_accelerate()
+    else:
+        update = ctx.rel_diff_pops()
+    ne_idx = int(np.argmax(dne))
+    nh_idx = int(np.argmax(dnh))
+    update.updated_ne = True
+    update.dne_max = float(dne[ne_idx])
+    update.dne_max_idx = ne_idx
+    update.updated_nh_tot = True
+    update.dnh_tot_max = float(dnh[nh_idx])
+    update.dnh_tot_max_idx = nh_idx
     return update

@@ -42,6 +42,13 @@ class IterationUpdate:
         The maximum change in the electron density.
     dne_max_idx : int
         The location of the maximum change in the electron density array.
+    updated_nh_tot : bool
+        Whether the total hydrogen density was affected by the iteration
+        (pressure conservation).
+    dnh_tot_max : float
+        The maximum change in the total hydrogen density.
+    dnh_tot_max_idx : int
+        The location of the maximum change in the total hydrogen density.
     updated_rho : bool
         Whether the iteration affected the value of rho_prd on PRD lines.
     Nprd_sub_iter : int
@@ -60,8 +67,8 @@ class IterationUpdate:
     dJ_prd_max_idx : int
         The location of the maximum change in J for each PRD sub-iteration.
     dpops_max : float
-        The maximum population change (including ne) over the iteration
-        (read-only property).
+        The maximum population change (including ne and nh_tot) over the
+        iteration (read-only property).
     drho_max : float
         The maximum change in the PRD rho value for any line in the final
         subiteration (read-only property).
@@ -82,6 +89,10 @@ class IterationUpdate:
     dne_max: float = 0.0
     dne_max_idx: int = 0
 
+    updated_nh_tot: bool = False
+    dnh_tot_max: float = 0.0
+    dnh_tot_max_idx: int = 0
+
     updated_rho: bool = False
     Nprd_sub_iter: int = 0
     drho: List[float] = field(default_factory=list)
@@ -92,15 +103,11 @@ class IterationUpdate:
 
     @property
     def dpops_max(self) -> float:
-        if len(self.dpops) == 0:
-            if self.updated_ne:
-                return self.dne_max
-            else:
-                return 0.0
-
-        result = max(self.dpops)
+        result = max(self.dpops) if len(self.dpops) > 0 else 0.0
         if self.updated_ne:
             result = max(result, self.dne_max)
+        if self.updated_nh_tot:
+            result = max(result, self.dnh_tot_max)
         return result
 
     @property
@@ -131,6 +138,10 @@ class IterationUpdate:
         if self.updated_ne:
             delta = self.dne_max
             chunks.append(f'    ne delta = {delta:6.4e}')
+
+        if self.updated_nh_tot:
+            delta = self.dnh_tot_max
+            chunks.append(f'    nh_tot delta = {delta:6.4e}')
 
         if self.updated_rho:
             iterCount = self.Nprd_sub_iter

@@ -173,7 +173,7 @@ IterationResult formal_sol_prd_update_rates(Context& ctx, const std::vector<int>
 }
 
 template <SimdType simd>
-IterationResult redistribute_prd_lines_template(Context& ctx, int maxIter, f64 tol, ExtraParams params)
+IterationResult redistribute_prd_lines_template(Context& ctx, int maxIter, f64 tol, bool fsFirst, ExtraParams params)
 {
     struct PrdData
     {
@@ -253,6 +253,16 @@ IterationResult redistribute_prd_lines_template(Context& ctx, int maxIter, f64 t
         idxsForFs = prdIdxs;
     }
 
+    auto do_fs = [&]() {
+        // NOTE(cmo): In MALI with PRD, we assume we can calculate the
+        // scattering integral immediately, then do an FS to get ready for the
+        // next sub-iteration, but in JFNK it's better to do all the FS at the
+        // new base state.
+        auto maxChange = formal_sol_prd_update_rates<simd>(ctx, idxsForFs, params);
+        dJPrdMax.emplace_back(maxChange.dJMax);
+        dJPrdMaxIdx.emplace_back(maxChange.dJMaxIdx);
+    };
+
     int iter = 0;
     f64 dRhoMax = 0.0;
     if (ctx.Nthreads <= 1)
@@ -262,8 +272,10 @@ IterationResult redistribute_prd_lines_template(Context& ctx, int maxIter, f64 t
         {
             ++iter;
             dRhoMax = 0.0;
-            for (auto& p : prdLines)
-            {
+            if (fsFirst) {
+                do_fs();
+            }
+            for (auto& p : prdLines) {
                 PrdCores::total_depop_elastic_scattering_rate(p.line, p.atom, PjQj);
                 PrdCores::prd_scatter(p.line, PjQj, p.atom, atmos, spect, nullptr);
                 p.ng.accelerate(p.line->rhoPrd.flatten());
@@ -274,9 +286,9 @@ IterationResult redistribute_prd_lines_template(Context& ctx, int maxIter, f64 t
                 dRhoMaxIdx.emplace_back(maxChange.dMaxIdx);
             }
 
-            auto maxChange = formal_sol_prd_update_rates<simd>(ctx, idxsForFs, params);
-            dJPrdMax.emplace_back(maxChange.dJMax);
-            dJPrdMaxIdx.emplace_back(maxChange.dJMaxIdx);
+            if (!fsFirst) {
+                do_fs();
+            }
 
             if (dRhoMax < tol)
                 break;
@@ -326,6 +338,9 @@ IterationResult redistribute_prd_lines_template(Context& ctx, int maxIter, f64 t
             ++iter;
             dRhoMax = 0.0;
 
+            if (fsFirst) {
+                do_fs();
+            }
             {
                 enki::TaskScheduler* sched = &ctx.threading.sched;
                 LwTaskSet prdScatter(taskData.data(), sched,
@@ -333,9 +348,9 @@ IterationResult redistribute_prd_lines_template(Context& ctx, int maxIter, f64 t
                 sched->AddTaskSetToPipe(&prdScatter);
                 sched->WaitforTask(&prdScatter);
             }
-            auto maxChange = formal_sol_prd_update_rates<simd>(ctx, idxsForFs, params);
-            dJPrdMax.emplace_back(maxChange.dJMax);
-            dJPrdMaxIdx.emplace_back(maxChange.dJMaxIdx);
+            if (!fsFirst) {
+                do_fs();
+            }
 
             for (const auto& p : taskData)
             {

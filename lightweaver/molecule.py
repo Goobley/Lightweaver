@@ -205,7 +205,6 @@ class MolecularTable:
     """
 
     def __init__(self, paths: Optional[List[str]] = None):
-
         self.molecules: List[Molecule] = []
         if paths is None:
             self.indices = OrderedDict()

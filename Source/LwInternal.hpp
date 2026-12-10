@@ -117,11 +117,28 @@ namespace LwInternal
         PrdOnly = 1 << 2,
         PureLambdaIteration = 1 << 3,
         UpOnly = 1 << 4,
+        FrozenRadiation = 1 << 5, // Only Gamma
     };
     constexpr inline FsMode
     operator|(FsMode a, FsMode b)
     {
         return static_cast<FsMode>(static_cast<u32>(a) | static_cast<u32>(b));
+    }
+
+    /// Determine the mode of a full formal solution from the args
+    constexpr inline FsMode
+    gamma_fs_mode(bool lambdaIterate, bool frozenRadiation)
+    {
+        FsMode mode = FsMode::UpdateJ | FsMode::UpdateRates;
+        if (frozenRadiation)
+        {
+            mode = FsMode::FrozenRadiation;
+        }
+        if (lambdaIterate)
+        {
+            mode = mode | FsMode::PureLambdaIteration;
+        }
+        return mode;
     }
 
     void piecewise_linear_1d(FormalData* fd, int la, int mu, bool toObs,

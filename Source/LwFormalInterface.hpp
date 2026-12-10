@@ -83,11 +83,11 @@ struct InterpFnManager
 };
 
 struct PrdIterData;
-typedef IterationResult(*FormalSolIterFn)(Context& ctx, bool lambdaIterate, ExtraParams params);
+typedef IterationResult(*FormalSolIterFn)(Context& ctx, bool lambdaIterate, bool frozenRadiation, ExtraParams params);
 typedef IterationResult(*SimpleFormalSol)(Context& ctx, bool upOnly, ExtraParams params);
 typedef IterationResult(*FullStokesFormalSol)(Context& ctx, bool updateJ, bool upOnly,
                                               ExtraParams params);
-typedef IterationResult(*RedistPrdLinesFn)(Context& ctx, int maxIter, f64 tol, ExtraParams params);
+typedef IterationResult(*RedistPrdLinesFn)(Context& ctx, int maxIter, f64 tol, bool fsFirst, ExtraParams params);
 typedef void(*StatEqFn)(Atom* atom, ExtraParams params, int spaceStart, int spaceEnd);
 typedef void(*TimeDepUpdateFn)(Atom* atomIn, F64View2D nOld, f64 dt, ExtraParams params,
                                int spaceStart, int spaceEnd);

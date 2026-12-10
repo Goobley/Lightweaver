@@ -331,6 +331,12 @@ void IntensityCoreFactory::accumulate_JRest()
     }
 }
 
+void IntensityCoreFactory::accumulate_Gamma()
+{
+    for (auto& a : activeAtoms)
+        a.accumulate_Gamma();
+}
+
 void IntensityCoreFactory::accumulate_Gamma_rates()
 {
     for (auto& a : activeAtoms)
@@ -444,6 +450,11 @@ IterationCores::~IterationCores()
         return;
 
     factory->clear();
+}
+
+void IterationCores::accumulate_Gamma()
+{
+    factory->accumulate_Gamma();
 }
 
 void IterationCores::accumulate_Gamma_rates()

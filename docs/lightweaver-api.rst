@@ -88,6 +88,13 @@ lightweaver.iteration_update module
    :members:
    :show-inheritance:
 
+lightweaver.jfnk module
+-------------------------------------
+
+.. automodule:: lightweaver.jfnk
+   :members:
+   :show-inheritance:
+
 lightweaver.molecule module
 ---------------------------
 
