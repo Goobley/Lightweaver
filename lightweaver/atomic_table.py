@@ -317,6 +317,12 @@ class AtomicAbundance:
     metallicity : float, optional
         Enhance the metallic abundance by a factor of 10**metallicity,
         (default: 0.0).
+
+    Raises
+    ------
+    ValueError
+        Hydrogen abundance must be 12.0 dex (1.0 relative), as all abundances
+        are relative to hydrogen.
     """
 
     def __init__(self, abundance_data: dict = None, abund_dex=True, metallicity: float = 0.0):
@@ -328,6 +334,12 @@ class AtomicAbundance:
             if abund_dex:
                 self.dex_to_decimal(abundance_data)
             self.abundance.update(abundance_data)
+
+        h_abundance = self.abundance[PeriodicTable[1]]
+        if abs(h_abundance - 1.0) > 1e-12:
+            raise ValueError(
+                f'Hydrogen abundance must be 12.0 dex (1.0 relative), got {h_abundance} relative.'
+            )
 
         self.metallicity = metallicity
         if metallicity != 0.0:

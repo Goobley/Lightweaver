@@ -159,7 +159,9 @@ def nr_system_inputs(ctx, fd_collision_rates=True, h_only=False):
 def nr_pressure_system(ctx, atoms, dC, background_ne):  # noqa: N803
     """
     Construct the Newton-Raphson system for charge and pressure conservation,
-    extended from `nr_post_update` to include pressure conservation.
+    modifying that of `nr_post_update`. Hydrogen's population conservation
+    equation is replaced by a pressure conservation equation, and all other
+    conservation equations gain a scaling off of H.
 
     Parameters
     ----------
@@ -172,41 +174,52 @@ def nr_pressure_system(ctx, atoms, dC, background_ne):  # noqa: N803
     -------
     jacobian : np.ndarray
         [Neqn, Neqn, Nspace] (laid out as Gamma), with unknowns [n of each
-        atom in turn, ne, nh_tot].
+        atom in turn, ne].
     rhs : np.ndarray
         [Neqn, Nspace] -F such that the update d is the solution of jacobian d =
         rhs at each depth.
     """
+    if np.max(np.abs(np.asarray(atoms[0].n_total) / ctx.atmos.nh_tot - 1.0)) > 1e-5:
+        raise ValueError('nh_tot was changed without scaling n_total for the other species.')
     # NOTE(cmo): Number of equations in the charge conservation system
-    Ncc = sum(a.n.shape[0] for a in atoms) + 1
-    # NOTE(cmo): Rows/columns of the charge and pressure equations.
-    charge = Ncc - 1
-    pressure = Ncc
+    Neqn = sum(a.n.shape[0] for a in atoms) + 1
+    charge = Neqn - 1
+    Nh = atoms[0].n.shape[0]
+    # NOTE(cmo): H's population conservation row, replaced by the pressure equation.
+    pressure = Nh - 1
     Nspace = np.asarray(ctx.atmos.ne).shape[0]
-    jac = np.zeros((Ncc, Ncc, Nspace))
-    rhs_nr = np.zeros((Ncc, Nspace))
-    ctx.nr_system(atoms, dC, background_ne, jac, rhs_nr)
+    jacobian = np.zeros((Neqn, Neqn, Nspace))
+    rhs = np.zeros((Neqn, Nspace))
+    ctx.nr_system(atoms, dC, background_ne, jacobian, rhs)
 
     nh_tot = np.asarray(ctx.atmos.nh_tot)
     ne = np.asarray(ctx.atmos.ne)
     abundance = ctx.eq_pops.abundance.total_abundance
-    jacobian = np.zeros((Ncc + 1, Ncc + 1, Nspace))
-    jacobian[:Ncc, :Ncc] = jac
-    start = 0
-    for atom in atoms:
-        Nlevel = atom.n.shape[0]
-        # NOTE(cmo): Atom conservation row response to nh_tot
-        jacobian[start + Nlevel - 1, pressure] = -np.asarray(atom.n_total) / nh_tot
-        start += Nlevel
-    # NOTE(cmo): Charge response to nh_tot
-    jacobian[charge, pressure] = -background_ne / nh_tot
-    # NOTE(cmo): Pressure row: A nh_tot + ne = n_target
-    jacobian[pressure, charge] = 1.0
-    jacobian[pressure, pressure] = abundance
 
-    rhs = np.zeros((Ncc + 1, Nspace))
-    rhs[:Ncc] = rhs_nr
-    rhs[pressure] = -(abundance * nh_tot + ne - ctx.pressure_target)
+    # NOTE(cmo): Set up the conservation row for each atom, with pressure
+    # changes being mediated through changes in nh_tot = sum(n_H)
+    start = Nh
+    for atom in atoms[1:]:
+        Nlevel = atom.n.shape[0]
+        row = start + Nlevel - 1
+        jacobian[row, :] = 0.0
+        jacobian[row, start : start + Nlevel] = 1.0
+        jacobian[row, :Nh] = -np.asarray(atom.n_total) / nh_tot
+        start += Nlevel
+
+    # NOTE(cmo): In the charge conservation equation, nh_tot scaling of
+    # background_ne needs to be added to H's contribution.
+    jacobian[charge, :Nh] = (
+        -np.asarray(atoms[0].stages)[:, None] - (background_ne / nh_tot)[None, :]
+    )
+
+    # NOTE(cmo): H's conservation row is replaced by the pressure equation: A
+    # sum(n_H) + ne = n_target.
+    jacobian[pressure, :] = 0.0
+    jacobian[pressure, :Nh] = abundance
+    jacobian[pressure, charge] = 1.0
+    nh_tot_h = np.asarray(atoms[0].n).sum(axis=0)
+    rhs[pressure] = -(abundance * nh_tot_h + ne - ctx.pressure_target)
     return jacobian, rhs
 
 
@@ -266,7 +279,8 @@ def nr_pressure_post_update(ctx, fd_collision_rates=True, h_only=False, ng_updat
         atom.n[...] += d[start : start + Nlevel]
         start += Nlevel
     new_ne = ne + d[start]
-    new_nh_tot = nh_tot + d[start + 1]
+    # NOTE(cmo): nh_tot is tied to the H level populations.
+    new_nh_tot = np.asarray(atoms[0].n).sum(axis=0) / ctx.eq_pops.abundance[atoms[0].element]
 
     if np.any(new_ne <= 0.0) or np.any(new_nh_tot <= 0.0):
         raise ValueError('Charge and pressure conservation drove ne or nh_tot non-positive.')
@@ -276,7 +290,7 @@ def nr_pressure_post_update(ctx, fd_collision_rates=True, h_only=False, ng_updat
         if not any(atom is a for a in atoms):
             atom.n[...] *= ratio[None, :]
     dne = np.abs(d[start] / new_ne)
-    dnh = np.abs(d[start + 1] / new_nh_tot)
+    dnh = np.abs((new_nh_tot - nh_tot) / new_nh_tot)
     ne[:] = new_ne
     nh_tot[:] = new_nh_tot
 

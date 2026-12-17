@@ -63,13 +63,18 @@ def background_rad_set():
 
 def falc_ctx(conserve_charge=False, Nthreads=1, crsw_callback=None, conserve_pressure=None):
     """
-    FAL-C with H and Ca II active and the usual LTE background species.
+    FAL-C with H and Ca II active and the usual LTE background species. With
+    charge conservation, the populations and electron density start from the
+    charge-consistent LTE solution.
     """
     atmos = Falc82()
     atmos.quadrature(3)
     rad_set = background_rad_set()
     spect = rad_set.compute_wavelength_grid()
-    eq_pops = rad_set.compute_eq_pops(atmos)
+    if conserve_charge:
+        eq_pops = rad_set.iterate_lte_ne_eq_pops(atmos)
+    else:
+        eq_pops = rad_set.compute_eq_pops(atmos)
     return lw.Context(
         atmos,
         spect,
@@ -153,9 +158,22 @@ def test_anderson_mixing_linear():
     np.testing.assert_allclose(x, x_star, rtol=1e-10)
 
 
+def anderson_reference(rhos, ps, m):
+    """
+    Direct Anderson mixing from the last m + 1 (rho, P) pairs, recomputing
+    every residual and difference.
+    """
+    rhos, ps = rhos[-(m + 1) :], ps[-(m + 1) :]
+    if len(rhos) < 2:
+        return ps[-1]
+    fs = [p - r for r, p in zip(rhos, ps)]
+    dF = np.stack([fs[i + 1] - fs[i] for i in range(len(fs) - 1)], axis=1)
+    dP = np.stack([ps[i + 1] - ps[i] for i in range(len(ps) - 1)], axis=1)
+    gamma = np.linalg.lstsq(dF, fs[-1], rcond=None)[0]
+    return ps[-1] - dP @ gamma
+
+
 # Formal solution at frozen radiation
-
-
 @pytest.mark.parametrize('Nthreads', [1, 2])
 def test_frozen_radiation_formal_solution(Nthreads):
     """
@@ -295,7 +313,7 @@ def test_jfnk_converges(conserve_charge, mali_reference):
     mali_ctx = falc_ctx(conserve_charge=conserve_charge)
     mali_it, _, mali_converged = iterate(mali_ctx, pops_tol=pops_tol, J_tol=1.0, max_iter=500)
     assert mali_converged
-    # Fewer formal solutions in total (MALI: ~140-170, JFNK: ~70).
+    # Fewer formal solutions in total (MALI: ~140-165, JFNK: ~75-85).
     assert it + krylov < 0.75 * mali_it
 
     n_ref, ne_ref = mali_reference[conserve_charge]
@@ -304,6 +322,42 @@ def test_jfnk_converges(conserve_charge, mali_reference):
     np.testing.assert_allclose(ctx.atmos.ne, ne_ref, rtol=1e-4)
     for a in ctx.active_atoms:
         np.testing.assert_allclose(a.n.sum(axis=0), a.n_total, rtol=1e-8)
+
+
+def test_jfnk_warm_up_uses_mali_j_tol():
+    """
+    Before switching to Newton iterations, 'jfnk' is MALI, with the same J_tol
+    default: if it never switches, it stops at the same iteration as MALI.
+    At this loose pops_tol, J sets the stopping point (16 iterations without
+    the J_tol check, 87 with it).
+    """
+    kwargs = dict(pops_tol=1e-1, max_iter=500)
+    mali_it, _, mali_converged = iterate(falc_ctx(), **kwargs)
+    opts = JfnkOptions(switch_change=0.0)
+    it, krylov, converged = iterate(falc_ctx(), method='jfnk', jfnk_options=opts, **kwargs)
+    assert mali_converged and converged
+    assert it == mali_it and krylov == 0
+
+
+def test_jfnk_revert_to_mali(mali_reference):
+    """
+    With every linear solve falling back, the iteration reverts to MALI
+    after `consecutive_mali_fallbacks` steps and still converges.
+    """
+    ctx = falc_ctx()
+    opts = JfnkOptions(fallback_residual=-1.0, consecutive_mali_fallbacks=3)
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        lw.iterate_ctx_se(
+            ctx, pops_tol=1e-5, J_tol=1.0, method='jfnk', jfnk_options=opts, max_iter=500
+        )
+    out = buf.getvalue()
+    assert 'FAILED' not in out
+    assert 'Reverting to MALI: 3 consecutive MALI fallbacks' in out
+    assert '3 Newton iterations' in out and '3 MALI fallbacks' in out
+    n_ref, _ = mali_reference[False]
+    for a, n in zip(ctx.active_atoms, n_ref):
+        np.testing.assert_allclose(a.n, n, rtol=1e-4)
 
 
 def test_jfnk_prd():
@@ -412,14 +466,34 @@ def test_preconditioned_residual_is_pressure_step():
         np.testing.assert_allclose(
             step[solver.atom_rows(i)], expected, rtol=0.0, atol=1e-8 * np.abs(expected).max()
         )
-    for row, now, base in (
-        (solver.ne_row, ctx.atmos.ne, ne_base),
-        (solver.nh_row, ctx.atmos.nh_tot, nh_base),
+    # nh_tot is inferred from the H populations.
+    for change, now, base in (
+        (step[solver.ne_row], ctx.atmos.ne, ne_base),
+        (step[solver.atom_rows(0)].sum(axis=0), ctx.atmos.nh_tot, nh_base),
     ):
         expected = np.asarray(now) - base
-        np.testing.assert_allclose(
-            step[row], expected, rtol=0.0, atol=1e-8 * np.abs(expected).max()
-        )
+        np.testing.assert_allclose(change, expected, rtol=0.0, atol=1e-8 * np.abs(expected).max())
+
+
+def test_pressure_needs_consistent_totals():
+    """
+    With pressure conservation, the H populations define nh_tot, so changing
+    nh_tot without updating the total populations of the species is an error.
+    Scaling them all by the same factor is fine.
+    """
+    ctx = warm_ctx(conserve_charge=True)
+    ctx.set_pressure_target(total_pressure(ctx))
+    nh_base = np.copy(ctx.atmos.nh_tot)
+    ctx.atmos.nh_tot[:] *= 1.01
+    with pytest.raises(ValueError, match='without scaling n_total'):
+        nr_pressure_post_update(ctx, ng_update=False)
+
+    ratio = ctx.atmos.nh_tot / nh_base
+    for atom in ctx.eq_pops.atomic_pops:
+        atom.n_total[...] *= ratio
+    for atom in ctx.active_atoms:
+        atom.n[...] *= ratio
+    nr_pressure_post_update(ctx, ng_update=False)
 
 
 def test_conserve_pressure_target():

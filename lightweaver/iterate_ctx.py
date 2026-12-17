@@ -134,7 +134,7 @@ def iterate_ctx_se(
     J_tol: float, optional
         The maximum relative change in J from one iteration to the next
         (default: 5e-3 for the 'mali' method and ignored for the 'jfnk' method
-        unless provided).
+        unless provided (other than when taking MALI steps under JFNK)).
     pops_tol: float, optional
         The maximum relative change in an atomic population from one iteration
         to the next (default: 1e-3).
@@ -191,8 +191,12 @@ def iterate_ctx_se(
         raise ValueError(f"Unknown iteration method '{method}' (expected 'mali' or 'jfnk').")
     if jfnk_options is None:
         jfnk_options = JfnkOptions()
+    # NOTE(cmo): Unless specified, J isn't checked during JFNK iterations, but
+    # during the warmup/revert to MALI, it should still be checked as usual, to
+    # avoid funny business.
+    J_tol_newton = J_tol if J_tol is not None else float('inf')
     if J_tol is None:
-        J_tol = 5e-3 if method == 'mali' else float('inf')
+        J_tol = 5e-3
 
     prevPrint = 0.0
     printNow = True
@@ -203,11 +207,14 @@ def iterate_ctx_se(
         convergence = DefaultConvergenceCriteria
     # NOTE: Call user-overridable hooks positionally, so subclasses written with the pre-1.0
     # parameter names keep working.
-    conv = convergence(ctx, J_tol, pops_tol, rho_tol)
+    conv = mali_conv = convergence(ctx, J_tol, pops_tol, rho_tol)
 
-    stepper: Union[MaliIteration, JfnkIteration] = MaliIteration(
-        ctx, max_prd_sub_iter=max_prd_sub_iter, prd_iter_tol=prd_iter_tol
-    )
+    def mali_stepper():
+        return MaliIteration(ctx, max_prd_sub_iter=max_prd_sub_iter, prd_iter_tol=prd_iter_tol)
+
+    stepper: Union[MaliIteration, JfnkIteration] = mali_stepper()
+    # NOTE(cmo): Kept after reverting to MALI for the summary.
+    jfnk_stepper: Optional[JfnkIteration] = None
 
     def final_report(converged: bool):
         final_updates = [u for u in (J_update, pops_update, dRhoUpdate) if u is not None]
@@ -233,9 +240,8 @@ def iterate_ctx_se(
                     f'Context FAILED to converge to statistical equilibrium after {it}'
                     f' iterations (took {duration:.2f} s).'
                 )
-            summary = stepper.summary()
-            if summary is not None:
-                print(summary)
+            if jfnk_stepper is not None:
+                print(jfnk_stepper.summary())
             print(line)
         if return_final_convergence:
             return it, final_updates
@@ -286,15 +292,22 @@ def iterate_ctx_se(
 
         if (
             method == 'jfnk'
-            and isinstance(stepper, MaliIteration)
+            and jfnk_stepper is None
             and not any(pops_update.ng_accelerated)
             and pops_update.dpops_max < jfnk_options.switch_change
         ):
             # NOTE(cmo): Move to JFNK iteration
             solver = JfnkSolver(ctx, jfnk_options, prd=prd)
-            stepper = JfnkIteration(solver, pops_tol)
+            stepper = jfnk_stepper = JfnkIteration(solver, pops_tol)
+            conv = convergence(ctx, J_tol_newton, pops_tol, rho_tol)
             if not quiet and printNow:
                 print('    (Switching to JFNK)')
+        elif stepper is jfnk_stepper and jfnk_stepper.should_revert():
+            # NOTE(cmo): JFNK isn't converging well, revert to MALI.
+            stepper = mali_stepper()
+            conv = mali_conv
+            if not quiet:
+                print(f'    (Reverting to MALI: {jfnk_stepper.revert_reason})')
 
         # NOTE(cmo): reset print state
         printNow = False
@@ -368,6 +381,7 @@ class JfnkIteration:
         self.solver = solver
         self.pops_tol = pops_tol
         self.pops_update: Optional[IterationUpdate] = None
+        self.revert_reason: Optional[str] = None
 
     def formal_solution(self) -> IterationUpdate:
         """
@@ -397,15 +411,44 @@ class JfnkIteration:
         """
         return self.solver.prd_redistribute()
 
+    def should_revert(self) -> bool:
+        """
+        Decide whether the JFNK iteration fall back to MALI. Saves reason to
+        `revert_reason`.
+
+        Returns
+        -------
+        revert : bool
+            Whether to revert to MALI.
+        """
+        solver = self.solver
+        opts = solver.opts
+        n_fallback = opts.consecutive_mali_fallbacks
+        if (
+            n_fallback > 0
+            and len(solver.fallbacks) >= n_fallback
+            and all(solver.fallbacks[-n_fallback:])
+        ):
+            self.revert_reason = f'{n_fallback} consecutive MALI fallbacks'
+            return True
+
+        n_stall = opts.iteration_stall_length
+        res = solver.res_norms
+        if n_stall > 0 and len(res) > n_stall and min(res[-n_stall:]) > 0.5 * min(res[:-n_stall]):
+            self.revert_reason = f'||M^-1 F|| stalled over {n_stall} Newton steps'
+            return True
+        return False
+
     def summary(self) -> Optional[str]:
         """
         Anything else to report at the end of the iteration.
         """
-        return jfnk_summary(self.solver)
-
-
-def jfnk_summary(solver: JfnkSolver) -> str:
-    return (
-        f'JFNK: {solver.num_newton} Newton iterations, {solver.num_krylov} extra'
-        f' formal solutions (Krylov), {solver.num_fallback} MALI fallbacks.'
-    )
+        solver = self.solver
+        summary = (
+            f'JFNK: {solver.num_newton} Newton iterations, {solver.num_krylov} extra'
+            f' formal solutions (Krylov), {solver.num_fallback} MALI fallbacks,'
+            f' MALI step at {solver.num_substituted} atmospheric points.'
+        )
+        if self.revert_reason is not None:
+            summary += f' Reverted to MALI: {self.revert_reason}.'
+        return summary

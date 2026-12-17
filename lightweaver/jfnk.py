@@ -22,7 +22,9 @@ class JfnkOptions:
         Newton iterations take over (default: 0.1).
     krylov_max : int
         The maximum Krylov basis size, i.e. the maximum number of extra formal
-        solutions per Newton step. Often denoted e.g. GMRES(10) (default: 10).
+        solutions per Newton step. Often denoted e.g. GMRES(15) (default: 15).
+        If the basis is too small, the linear solve may fail to reduce the
+        residual sufficiently and fall back to MALI.
     eta_max : float
         The maximum relative tolerance of the linear solve (forcing term)
         (default: 0.1).
@@ -37,38 +39,56 @@ class JfnkOptions:
     clamp : float
         A Newton step never reduces a population (or the electron density)
         below this fraction of its value (default: 0.1).
+        Where the clamp is active, all populations are replaced with a basic MALI step.
     fallback_residual : float
         If the relative residual of the linear solve is above this, the MALI
         step is taken instead (default: 0.5).
+    consecutive_mali_fallbacks : int
+        Revert to MALI after this many consecutive linear solve fallbacks
+        everywhere (default: 3, 0 disables).
+    iteration_stall_length : int
+        Revert to MALI if the smallest preconditioned residual ||M^-1 F|| of the
+        last n Newton steps is not at least 2x smaller than the smallest prior
+        to these these (default: 10, 0 disables).
     j_update : str
         How the background-scattering J is updated. Because it is frozen during
         each Newton step, it receives a lot fewer Lambda iterations than in a
         traditional MALI solve. For minimal extra cost we can use an approximate
         lambda operator to accelerate it ('ali'), or leave it as lambda
-        iteration ('plain').  (default: 'ali').
-    prd_anderson : int
-        When PRD is enabled, rho is frozen for each Newton step, and updated between Newton steps. The goal is to "fully converge" rho in between each Newton step. This can be accelerated by Anderson acceleration across the rho scattering sub-iterations. This represents the maximum memory of the Anderson acceleration. (default: 3, 0 disables Anderson acceleration).
+        iteration ('lambda_iterate').  (default: 'ali').
     prd_sub_iter : int
         Number of PRD sub-iterations to take between Newton steps. These are always taken, with no early exit. Must be at least 2. (default: 3).
+    prd_anderson : int
+        When PRD is enabled, rho is frozen for each Newton step, and updated
+        between Newton steps. The goal is to "fully converge" rho in between
+        each Newton step. This can be accelerated by Anderson acceleration
+        across the PRD scattering sub-iterations. This variable represents the
+        maximum memory of the Anderson acceleration (the number of differences
+        kept). History is cleared each Newton step, and largest useful value is
+        prd_sub_iter - 1. (default: 2, 0 disables Anderson acceleration).
     prd_anderson_restart : float
         Clear the Anderson history if PRD rho changes by more than this in a sub-iteration to prevent it from blowing up convergence with extrapolation. (default: 0.3).
     """
 
     switch_change: float = 0.1
-    krylov_max: int = 10
+    krylov_max: int = 15
     eta_max: float = 0.1
     ew_gamma: float = 0.9
     fd_step: float = 1e-4
     clamp: float = 0.1
     fallback_residual: float = 0.5
+    consecutive_mali_fallbacks: int = 3
+    iteration_stall_length: int = 10
     j_update: str = 'ali'
-    prd_anderson: int = 3
-    prd_anderson_restart: float = 0.3
     prd_sub_iter: int = 3
+    prd_anderson: int = 2
+    prd_anderson_restart: float = 0.3
 
     def __post_init__(self):
-        if self.j_update not in ('ali', 'plain'):
-            raise ValueError(f"j_update must be 'ali' or 'plain', not {self.j_update!r}.")
+        if self.j_update not in ('ali', 'lambda_iterate'):
+            raise ValueError(f"j_update must be 'ali' or 'lambda_iterate', not {self.j_update!r}.")
+        if self.consecutive_mali_fallbacks < 0 or self.iteration_stall_length < 0:
+            raise ValueError('consecutive_mali_fallbacks and iteration_stall_length must be >= 0.')
         if self.prd_anderson < 0:
             raise ValueError(f'prd_anderson must be >= 0, not {self.prd_anderson}.')
         if self.prd_sub_iter < 2:
@@ -80,44 +100,68 @@ class JfnkOptions:
 
 class AndersonAcceleration:
     """
-    Anderson acceleration of the PRD fixed-point iteration rho = P(x, rho), at fixed populations x. With rho_i as the rho used in iteration i, and P_i = P(x, rho_i). The residuals are f_i = P_i - rho_i. From the
-    last m + 1 pairs (rho_i, P_i), the next rho is rho_next = P_k - dP gamma, where gamma minimises the least squares problem |f_k - dF gamma|
-    and dF and dP are the differences between successive f_i and p_i.
-    Starts to accelerate following the 2nd iteration.
+    Undamped Anderson acceleration of the PRD fixed-point iteration rho = P(x,
+    rho), at fixed populations x. With rho_i as the rho used in iteration i, and
+    P_i = P(x, rho_i). The residuals are f_i = P_i - rho_i. From the last m + 1
+    pairs (rho_i, P_i), the next rho is rho_next = P_k - dP gamma, where gamma
+    minimises the least squares problem |f_k - dF gamma| and dF and dP are the
+    differences between successive f_i and p_i.  Starts to accelerate following
+    the 2nd iteration.
+
+    Only the differences dF and dP (m rows each, one difference per row) and
+    the latest f and P are stored, i.e. 2m + 2 vectors, updated in place. The
+    differences are held in a ring buffer as in the Ng implementation.
 
     Parameters
     ----------
     m : int
-        The maximum number of differences kept (the history holds up to
-        m + 1 pairs).
+        The maximum number of differences kept (the history spans up to
+        m + 1 iterations).
     """
 
     def __init__(self, m: int):
         self.m = m
-        self.rhos: List[np.ndarray] = []
-        self.ps: List[np.ndarray] = []
+        self.reset()
 
     def reset(self):
         """
         Clear the history.
         """
-        self.rhos = []
-        self.ps = []
+        self.dF: Optional[np.ndarray] = None
+        self.dP: Optional[np.ndarray] = None
+        self.f_prev: Optional[np.ndarray] = None
+        self.p_prev: Optional[np.ndarray] = None
+        # NOTE(cmo): Number of differences stored
+        self.n_diff = 0
+        # NOTE(cmo): Next slot is n_taken % self.m
+        self.n_taken = 0
 
     def __call__(self, rho: np.ndarray, p: np.ndarray) -> np.ndarray:
         """
-        Return the rho to use in the next iteration, from rho, the rho used
-        in the latest one, and p = P(x, rho), the rho it produced (1D arrays).
+        Return the rho to use in the next iteration, from rho, the rho used in
+        the latest one, and p = P(x, rho), the rho it produced (flattened to 1D
+        arrays).
         """
-        self.rhos = (self.rhos + [rho])[-(self.m + 1) :]
-        self.ps = (self.ps + [p])[-(self.m + 1) :]
-        if len(self.rhos) < 2:
+        f = p - rho
+        if self.f_prev is None:
+            self.f_prev = f
+            self.p_prev = np.copy(p)
             return p
-        fs = [pi - ri for ri, pi in zip(self.rhos, self.ps)]
-        dF = np.stack([fs[i + 1] - fs[i] for i in range(len(fs) - 1)], axis=1)
-        dP = np.stack([self.ps[i + 1] - self.ps[i] for i in range(len(fs) - 1)], axis=1)
-        gamma = np.linalg.lstsq(dF, fs[-1], rcond=None)[0]
-        return p - dP @ gamma
+
+        if self.dF is None:
+            self.dF = np.empty((self.m, f.shape[0]))
+            self.dP = np.empty((self.m, f.shape[0]))
+        slot = self.n_taken % self.m
+        np.subtract(f, self.f_prev, out=self.dF[slot])
+        np.subtract(p, self.p_prev, out=self.dP[slot])
+        self.n_taken += 1
+        self.n_diff = min(self.n_diff + 1, self.m)
+        self.f_prev[...] = f
+        self.p_prev[...] = p
+
+        rows = self.n_diff
+        gamma = np.linalg.lstsq(self.dF[:rows].T, f, rcond=None)[0]
+        return p - gamma @ self.dP[:rows]
 
 
 def dot(a: np.ndarray, b: np.ndarray) -> float:
@@ -281,9 +325,9 @@ class JfnkSolver:
     is `begin_step`, then `newton_step`.
 
     The unknowns u are the population fractions of the active atoms and, with
-    charge conservation, the local relative electron density (and, with pressure
-    conservation, the local relative total hydrogen density). Each vector is
-    stored as one array [Nunknown, Nspace].
+    charge conservation, the local relative electron density (with pressure
+    conservation, nh_tot is constrained by the H level populations). Each vector
+    is stored as one array [Nunknown, Nspace].
 
     Without charge conservation, each atom's residual is F = Gamma x, with x = n
     / n_total, with the equation of the most populated level (at the start of
@@ -345,12 +389,9 @@ class JfnkSolver:
         self.conserve_pressure = bool(ctx.conserve_pressure)
         if self.conserve_pressure and not self.conserve_charge:
             raise ValueError('Pressure conservation needs charge conservation.')
-        if self.conserve_pressure:
-            self.total_abundance = ctx.eq_pops.abundance.total_abundance
-        # NOTE(cmo): Rows of ne and nh_tot in the state vector (after all the atomic populations).
+        # NOTE(cmo): Row of ne in the state vector (after all the atomic populations).
         self.ne_row = int(self.offsets[-1])
-        self.nh_row = self.ne_row + 1
-        self.n_unknown = self.ne_row + int(self.conserve_charge) + int(self.conserve_pressure)
+        self.n_unknown = self.ne_row + int(self.conserve_charge)
 
         # NOTE(cmo): Which atom indicies to use the Newton-Raphson charge
         # conservation residual (even if charge conservation is enabled, it may
@@ -384,6 +425,10 @@ class JfnkSolver:
         self.num_newton = 0
         self.num_krylov = 0
         self.num_fallback = 0
+        self.num_substituted = 0
+
+        self.res_norms: List[float] = []
+        self.fallbacks: List[bool] = []
 
     def atom_index(self, atom) -> int:
         for i, a in enumerate(self.atoms):
@@ -441,16 +486,14 @@ class JfnkSolver:
 
     def compute_scale(self) -> np.ndarray:
         """
-        The scale of each unknown [Nunknown, Nspace] (n_total of each atom,
-        then ne and nh_tot at the start of the step).
+        The scale of each unknown [Nunknown, Nspace] (n_total of each atom, ne
+        at the start of the step with charge conservation).
         """
         scale = np.empty((self.n_unknown, self.Nspace))
         for i, nt in enumerate(self.n_total()):
             scale[self.atom_rows(i)] = nt[None, :]
         if self.conserve_charge:
             scale[self.ne_row] = self.base['ne']
-        if self.conserve_pressure:
-            scale[self.nh_row] = self.base['nh_tot']
         return scale
 
     def state(self, snap) -> np.ndarray:
@@ -462,8 +505,6 @@ class JfnkSolver:
             u[self.atom_rows(i)] = snap['n'][i]
         if self.conserve_charge:
             u[self.ne_row] = snap['ne']
-        if self.conserve_pressure:
-            u[self.nh_row] = snap['nh_tot']
         return u
 
     def set_state(self, alpha: float, v: np.ndarray, clamp: float = 0.0):
@@ -471,13 +512,13 @@ class JfnkSolver:
         Set the state for a solve u = max(u_base + alpha v scale, clamp u_base),
         with v in scaled units.  With charge conservation, the LTE populations
         (and n_star of the active atoms) are updated for the new ne (and, with
-        pressure conservation, the total number densities for the new nh_tot).
+        pressure conservation nh_tot is set to sum(n_H)).
         """
         u = np.maximum(self.u_base + alpha * v * self.scale, clamp * self.u_base)
         for i, a in enumerate(self.atoms):
             a.n[...] = u[self.atom_rows(i)]
         if self.conserve_pressure:
-            self.ctx.atmos.nh_tot[:] = u[self.nh_row]
+            self.ctx.atmos.nh_tot[:] = self.nh_tot(u)
         if self.conserve_charge:
             self.ctx.atmos.ne[:] = u[self.ne_row]
             self.ctx.eq_pops.update_lte_atoms_hmin_pops(
@@ -490,23 +531,18 @@ class JfnkSolver:
 
     def nr_charge_rows(self) -> np.ndarray:
         """
-        The state-vector row of each unknown of the charge conservation
-        Newton-Raphson system.
+        The state-vector row of each unknown of the charge (and pressure)
+        conservation Newton-Raphson system.
         """
         rows = [np.arange(self.offsets[i], self.offsets[i + 1]) for i in self.nr_atom_idxs]
         rows.append([self.ne_row])
         return np.concatenate(rows)
 
-    def nr_system_rows(self) -> np.ndarray:
+    def nh_tot(self, u: np.ndarray) -> np.ndarray:
         """
-        The state-vector row of each unknown of the Newton-Raphson system
-        used as the preconditioner (with pressure conservation, the extended
-        one).
+        sum(n_H) (unscaled).
         """
-        rows = self.nr_charge_rows()
-        if self.conserve_pressure:
-            rows = np.concatenate([rows, [self.nh_row]])
-        return rows
+        return u[self.atom_rows(0)].sum(axis=0)
 
     def residual(self) -> np.ndarray:
         """
@@ -531,20 +567,16 @@ class JfnkSolver:
             _, _, background_ne = nr_system_inputs(
                 ctx, fd_collision_rates=False, h_only=ctx.nr_h_only
             )
-            Neqn = sum(self.n_level[i] for i in self.nr_atom_idxs) + 1
-            dF = np.zeros((Neqn, Neqn, self.Nspace))
-            rhs = np.zeros((Neqn, self.Nspace))
-            ctx.nr_system(nr_atoms, [], background_ne, dF, rhs)
+            if self.conserve_pressure:
+                # NOTE(cmo): H's population conservation row is now the pressure equation.
+                _, rhs = nr_pressure_system(ctx, nr_atoms, [], background_ne)
+            else:
+                Neqn = sum(self.n_level[i] for i in self.nr_atom_idxs) + 1
+                dF = np.zeros((Neqn, Neqn, self.Nspace))
+                rhs = np.zeros((Neqn, self.Nspace))
+                ctx.nr_system(nr_atoms, [], background_ne, dF, rhs)
             # NOTE(cmo): rhs is -F of the Newton-Raphson system
             F[self.nr_charge_rows()] = -rhs
-
-        if self.conserve_pressure:
-            atmos = ctx.atmos
-            F[self.nh_row] = (
-                self.total_abundance * np.asarray(atmos.nh_tot)
-                + np.asarray(atmos.ne)
-                - ctx.pressure_target
-            )
 
         return F
 
@@ -585,8 +617,8 @@ class JfnkSolver:
             # thus it must be scaled to work with the scaled unknown vector.
             # That means scaling its columns. This is only needed for the NR
             # regions, as MALI is linear with scale set only by the conservation
-            # equation.
-            self.nr_precon *= self.scale[self.nr_system_rows()].T[:, None, :]
+            # equation (as the preconditioner is per-element in MALI).
+            self.nr_precon *= self.scale[self.nr_charge_rows()].T[:, None, :]
 
     def precondition(self, res: np.ndarray) -> np.ndarray:
         """
@@ -602,7 +634,7 @@ class JfnkSolver:
             # [Nspace, Nlevel, 1] for batching, which we then index away again.
             result[rows] = np.linalg.solve(self.se_precon[i], res[rows].T[..., None])[..., 0].T
         if self.conserve_charge:
-            rows = self.nr_system_rows()
+            rows = self.nr_charge_rows()
             result[rows] = np.linalg.solve(self.nr_precon, res[rows].T[..., None])[..., 0].T
         return result
 
@@ -662,9 +694,10 @@ class JfnkSolver:
             update.dne_max = float(rel[self.ne_row, idx])
             update.dne_max_idx = idx
         if self.conserve_pressure:
-            idx = int(np.argmax(rel[self.nh_row]))
+            dnh = np.abs(1.0 - self.nh_tot(u) / self.nh_tot(u_new))
+            idx = int(np.argmax(dnh))
             update.updated_nh_tot = True
-            update.dnh_tot_max = float(rel[self.nh_row, idx])
+            update.dnh_tot_max = float(dnh[idx])
             update.dnh_tot_max_idx = idx
         return update
 
@@ -813,19 +846,36 @@ class JfnkSolver:
         dx, gm = gmres(self.apply, b, eta, opts.krylov_max)
         self.num_newton += 1
         self.num_krylov += gm.iterations
+
         fallback = gm.rel_residual > opts.fallback_residual
         if fallback:
-            # Do a MALI step because GMRES can't reduce the residual enough
+            # NOTE(cmo): Do a MALI step because GMRES can't reduce the residual enough
             self.num_fallback += 1
             dx = b
+
+        n_sub = 0
+        if not fallback:
+            # NOTE(cmo): If the Newton step would be clamped replace the
+            # solution at this location with a MALI step (ensuring positivity
+            # plus a bit).
+            clamped = self.u_base + dx * self.scale < opts.clamp * self.u_base
+            mask = clamped.any(axis=0)
+            dx = np.where(mask, b, dx)
+            n_sub = int(mask.sum())
+            self.num_substituted += n_sub
+
+        self.res_norms.append(res_norm)
+        self.fallbacks.append(fallback)
         u_new = self.set_state(1.0, dx, clamp=opts.clamp)
         self.finish_step()
+
         if log is not None:
             step_update = self.pops_update(u_new - self.u_base, self.u_base)
             log(
-                f'    JFNK: |M^-1 F| = {res_norm:.3e}, eta = {eta:.2e}, '
+                f'    JFNK: ||M^-1 F|| = {res_norm:.3e}, eta = {eta:.2e}, '
                 f'{gm.iterations} Krylov (rel. residual {gm.rel_residual:.2e})'
                 f'{", MALI fallback" if fallback else ""}, '
+                f'MALI step at {n_sub} depths, '
                 f'step max change {step_update.dpops_max:.3e}'
             )
         self.prev_res_norm = res_norm
