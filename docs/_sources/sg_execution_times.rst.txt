@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**02:34.642** total execution time for 5 files **from all galleries**:
+**02:12.920** total execution time for 5 files **from all galleries**:
 
 .. container::
 
@@ -33,17 +33,17 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_auto_examples_plot_PrdChromosphericLines.py` (``../examples/plot_PrdChromosphericLines.py``)
-     - 01:29.313
+     - 01:19.638
      - 0.0
    * - :ref:`sphx_glr_auto_examples_plot_2dSlab.py` (``../examples/plot_2dSlab.py``)
-     - 00:43.761
+     - 00:35.913
      - 0.0
    * - :ref:`sphx_glr_auto_examples_plot_SimpleLineTest.py` (``../examples/plot_SimpleLineTest.py``)
-     - 00:09.666
+     - 00:07.673
      - 0.0
    * - :ref:`sphx_glr_auto_examples_plot_JudgeDynamicValidation.py` (``../examples/plot_JudgeDynamicValidation.py``)
-     - 00:06.997
+     - 00:05.825
      - 0.0
    * - :ref:`sphx_glr_auto_examples_plot_ContributionFunction.py` (``../examples/plot_ContributionFunction.py``)
-     - 00:04.905
+     - 00:03.871
      - 0.0
