@@ -268,9 +268,10 @@ def test_finite_difference_jacobian():
     solver = JfnkSolver(ctx)
     solver.begin_step()
 
-    # The residual again at the base state (frozen J).
+    # The residual again at the base state (frozen J). Because of Nthreads=2,
+    # this may not be bit identical, so give it some tolerance (had a CI issue).
     F = solver.evaluate(0.0, np.zeros_like(solver.r0))
-    assert np.linalg.norm(F - solver.F0) / np.linalg.norm(solver.F0) < 1e-12
+    assert np.linalg.norm(F - solver.F0) / np.linalg.norm(solver.F0) < 1e-8
 
     # M^-1 J v along the MALI update for several steps, relative
     # to that at the default step.
