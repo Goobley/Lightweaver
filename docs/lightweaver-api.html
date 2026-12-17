@@ -474,6 +474,21 @@
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.iterate_ctx.DefaultConvergenceCriteria.is_converged"><code class="docutils literal notranslate"><span class="pre">DefaultConvergenceCriteria.is_converged()</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="#lightweaver.iterate_ctx.JfnkIteration"><code class="docutils literal notranslate"><span class="pre">JfnkIteration</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.iterate_ctx.JfnkIteration.formal_solution"><code class="docutils literal notranslate"><span class="pre">JfnkIteration.formal_solution()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.iterate_ctx.JfnkIteration.prd_redistribute"><code class="docutils literal notranslate"><span class="pre">JfnkIteration.prd_redistribute()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.iterate_ctx.JfnkIteration.should_revert"><code class="docutils literal notranslate"><span class="pre">JfnkIteration.should_revert()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.iterate_ctx.JfnkIteration.summary"><code class="docutils literal notranslate"><span class="pre">JfnkIteration.summary()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.iterate_ctx.JfnkIteration.update_pops"><code class="docutils literal notranslate"><span class="pre">JfnkIteration.update_pops()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#lightweaver.iterate_ctx.MaliIteration"><code class="docutils literal notranslate"><span class="pre">MaliIteration</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.iterate_ctx.MaliIteration.formal_solution"><code class="docutils literal notranslate"><span class="pre">MaliIteration.formal_solution()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.iterate_ctx.MaliIteration.prd_redistribute"><code class="docutils literal notranslate"><span class="pre">MaliIteration.prd_redistribute()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.iterate_ctx.MaliIteration.summary"><code class="docutils literal notranslate"><span class="pre">MaliIteration.summary()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.iterate_ctx.MaliIteration.update_pops"><code class="docutils literal notranslate"><span class="pre">MaliIteration.update_pops()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="#lightweaver.iterate_ctx.iterate_ctx_se"><code class="docutils literal notranslate"><span class="pre">iterate_ctx_se()</span></code></a></li>
 </ul>
 </li>
@@ -491,6 +506,9 @@
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.iteration_update.IterationUpdate.updated_ne"><code class="docutils literal notranslate"><span class="pre">IterationUpdate.updated_ne</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.iteration_update.IterationUpdate.dne_max"><code class="docutils literal notranslate"><span class="pre">IterationUpdate.dne_max</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.iteration_update.IterationUpdate.dne_max_idx"><code class="docutils literal notranslate"><span class="pre">IterationUpdate.dne_max_idx</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.iteration_update.IterationUpdate.updated_nh_tot"><code class="docutils literal notranslate"><span class="pre">IterationUpdate.updated_nh_tot</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.iteration_update.IterationUpdate.dnh_tot_max"><code class="docutils literal notranslate"><span class="pre">IterationUpdate.dnh_tot_max</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.iteration_update.IterationUpdate.dnh_tot_max_idx"><code class="docutils literal notranslate"><span class="pre">IterationUpdate.dnh_tot_max_idx</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.iteration_update.IterationUpdate.updated_rho"><code class="docutils literal notranslate"><span class="pre">IterationUpdate.updated_rho</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.iteration_update.IterationUpdate.Nprd_sub_iter"><code class="docutils literal notranslate"><span class="pre">IterationUpdate.Nprd_sub_iter</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.iteration_update.IterationUpdate.drho"><code class="docutils literal notranslate"><span class="pre">IterationUpdate.drho</span></code></a></li>
@@ -505,6 +523,62 @@
 </li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="#module-lightweaver.jfnk">lightweaver.jfnk module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#lightweaver.jfnk.AndersonAcceleration"><code class="docutils literal notranslate"><span class="pre">AndersonAcceleration</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.AndersonAcceleration.reset"><code class="docutils literal notranslate"><span class="pre">AndersonAcceleration.reset()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#lightweaver.jfnk.GmresResult"><code class="docutils literal notranslate"><span class="pre">GmresResult</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.GmresResult.iterations"><code class="docutils literal notranslate"><span class="pre">GmresResult.iterations</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.GmresResult.rel_residual"><code class="docutils literal notranslate"><span class="pre">GmresResult.rel_residual</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#lightweaver.jfnk.JfnkOptions"><code class="docutils literal notranslate"><span class="pre">JfnkOptions</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkOptions.switch_change"><code class="docutils literal notranslate"><span class="pre">JfnkOptions.switch_change</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkOptions.krylov_max"><code class="docutils literal notranslate"><span class="pre">JfnkOptions.krylov_max</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkOptions.eta_max"><code class="docutils literal notranslate"><span class="pre">JfnkOptions.eta_max</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkOptions.ew_gamma"><code class="docutils literal notranslate"><span class="pre">JfnkOptions.ew_gamma</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkOptions.fd_step"><code class="docutils literal notranslate"><span class="pre">JfnkOptions.fd_step</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkOptions.clamp"><code class="docutils literal notranslate"><span class="pre">JfnkOptions.clamp</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkOptions.fallback_residual"><code class="docutils literal notranslate"><span class="pre">JfnkOptions.fallback_residual</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkOptions.consecutive_mali_fallbacks"><code class="docutils literal notranslate"><span class="pre">JfnkOptions.consecutive_mali_fallbacks</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkOptions.iteration_stall_length"><code class="docutils literal notranslate"><span class="pre">JfnkOptions.iteration_stall_length</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkOptions.j_update"><code class="docutils literal notranslate"><span class="pre">JfnkOptions.j_update</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkOptions.prd_sub_iter"><code class="docutils literal notranslate"><span class="pre">JfnkOptions.prd_sub_iter</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkOptions.prd_anderson"><code class="docutils literal notranslate"><span class="pre">JfnkOptions.prd_anderson</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkOptions.prd_anderson_restart"><code class="docutils literal notranslate"><span class="pre">JfnkOptions.prd_anderson_restart</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#lightweaver.jfnk.JfnkSolver"><code class="docutils literal notranslate"><span class="pre">JfnkSolver</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkSolver.apply"><code class="docutils literal notranslate"><span class="pre">JfnkSolver.apply()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkSolver.begin_step"><code class="docutils literal notranslate"><span class="pre">JfnkSolver.begin_step()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkSolver.compute_scale"><code class="docutils literal notranslate"><span class="pre">JfnkSolver.compute_scale()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkSolver.evaluate"><code class="docutils literal notranslate"><span class="pre">JfnkSolver.evaluate()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkSolver.finish_step"><code class="docutils literal notranslate"><span class="pre">JfnkSolver.finish_step()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkSolver.mali_step"><code class="docutils literal notranslate"><span class="pre">JfnkSolver.mali_step()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkSolver.newton_step"><code class="docutils literal notranslate"><span class="pre">JfnkSolver.newton_step()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkSolver.nh_tot"><code class="docutils literal notranslate"><span class="pre">JfnkSolver.nh_tot()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkSolver.nr_charge_rows"><code class="docutils literal notranslate"><span class="pre">JfnkSolver.nr_charge_rows()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkSolver.pops_update"><code class="docutils literal notranslate"><span class="pre">JfnkSolver.pops_update()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkSolver.prd_redistribute"><code class="docutils literal notranslate"><span class="pre">JfnkSolver.prd_redistribute()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkSolver.precondition"><code class="docutils literal notranslate"><span class="pre">JfnkSolver.precondition()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkSolver.residual"><code class="docutils literal notranslate"><span class="pre">JfnkSolver.residual()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkSolver.restore"><code class="docutils literal notranslate"><span class="pre">JfnkSolver.restore()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkSolver.set_state"><code class="docutils literal notranslate"><span class="pre">JfnkSolver.set_state()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkSolver.setup_preconditioner"><code class="docutils literal notranslate"><span class="pre">JfnkSolver.setup_preconditioner()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkSolver.snapshot"><code class="docutils literal notranslate"><span class="pre">JfnkSolver.snapshot()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.jfnk.JfnkSolver.state"><code class="docutils literal notranslate"><span class="pre">JfnkSolver.state()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#lightweaver.jfnk.apply_givens"><code class="docutils literal notranslate"><span class="pre">apply_givens()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#lightweaver.jfnk.arnoldi_step"><code class="docutils literal notranslate"><span class="pre">arnoldi_step()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#lightweaver.jfnk.back_substitute"><code class="docutils literal notranslate"><span class="pre">back_substitute()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#lightweaver.jfnk.dot"><code class="docutils literal notranslate"><span class="pre">dot()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#lightweaver.jfnk.givens"><code class="docutils literal notranslate"><span class="pre">givens()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#lightweaver.jfnk.gmres"><code class="docutils literal notranslate"><span class="pre">gmres()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#lightweaver.jfnk.norm"><code class="docutils literal notranslate"><span class="pre">norm()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="#module-lightweaver.molecule">lightweaver.molecule module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#lightweaver.molecule.MolecularTable"><code class="docutils literal notranslate"><span class="pre">MolecularTable</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#lightweaver.molecule.Molecule"><code class="docutils literal notranslate"><span class="pre">Molecule</span></code></a></li>
@@ -517,6 +591,10 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#module-lightweaver.nr_update">lightweaver.nr_update module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#lightweaver.nr_update.nr_post_update"><code class="docutils literal notranslate"><span class="pre">nr_post_update()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#lightweaver.nr_update.nr_pressure_post_update"><code class="docutils literal notranslate"><span class="pre">nr_pressure_post_update()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#lightweaver.nr_update.nr_pressure_system"><code class="docutils literal notranslate"><span class="pre">nr_pressure_system()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#lightweaver.nr_update.nr_system_inputs"><code class="docutils literal notranslate"><span class="pre">nr_system_inputs()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#lightweaver.nr_update.refresh_profiles"><code class="docutils literal notranslate"><span class="pre">refresh_profiles()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#module-lightweaver.rh_atoms">lightweaver.rh_atoms module</a></li>
@@ -678,6 +756,8 @@
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwContext.kwargs"><code class="docutils literal notranslate"><span class="pre">LwContext.kwargs</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwContext.eq_pops"><code class="docutils literal notranslate"><span class="pre">LwContext.eq_pops</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwContext.conserve_charge"><code class="docutils literal notranslate"><span class="pre">LwContext.conserve_charge</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwContext.conserve_pressure"><code class="docutils literal notranslate"><span class="pre">LwContext.conserve_pressure</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwContext.pressure_target"><code class="docutils literal notranslate"><span class="pre">LwContext.pressure_target</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwContext.nr_h_only"><code class="docutils literal notranslate"><span class="pre">LwContext.nr_h_only</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwContext.detailed_atom_prd"><code class="docutils literal notranslate"><span class="pre">LwContext.detailed_atom_prd</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwContext.crsw_callback"><code class="docutils literal notranslate"><span class="pre">LwContext.crsw_callback</span></code></a></li>
@@ -690,25 +770,29 @@
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwContext.compute_profiles"><code class="docutils literal notranslate"><span class="pre">LwContext.compute_profiles()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwContext.compute_rays"><code class="docutils literal notranslate"><span class="pre">LwContext.compute_rays()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#id2"><code class="docutils literal notranslate"><span class="pre">LwContext.conserve_charge</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id3"><code class="docutils literal notranslate"><span class="pre">LwContext.conserve_pressure</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwContext.construct_from_state_dict_with"><code class="docutils literal notranslate"><span class="pre">LwContext.construct_from_state_dict_with()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id3"><code class="docutils literal notranslate"><span class="pre">LwContext.crsw_callback</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id4"><code class="docutils literal notranslate"><span class="pre">LwContext.crsw_done</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id4"><code class="docutils literal notranslate"><span class="pre">LwContext.crsw_callback</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id5"><code class="docutils literal notranslate"><span class="pre">LwContext.crsw_done</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwContext.depth_data"><code class="docutils literal notranslate"><span class="pre">LwContext.depth_data</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id5"><code class="docutils literal notranslate"><span class="pre">LwContext.detailed_atom_prd</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id6"><code class="docutils literal notranslate"><span class="pre">LwContext.detailed_atom_prd</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwContext.detailed_atoms"><code class="docutils literal notranslate"><span class="pre">LwContext.detailed_atoms</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id6"><code class="docutils literal notranslate"><span class="pre">LwContext.eq_pops</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id7"><code class="docutils literal notranslate"><span class="pre">LwContext.eq_pops</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwContext.formal_sol"><code class="docutils literal notranslate"><span class="pre">LwContext.formal_sol()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwContext.formal_sol_gamma_matrices"><code class="docutils literal notranslate"><span class="pre">LwContext.formal_sol_gamma_matrices()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwContext.get_fs_iter_scheme_properties"><code class="docutils literal notranslate"><span class="pre">LwContext.get_fs_iter_scheme_properties()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwContext.hprd"><code class="docutils literal notranslate"><span class="pre">LwContext.hprd</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id7"><code class="docutils literal notranslate"><span class="pre">LwContext.kwargs</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id8"><code class="docutils literal notranslate"><span class="pre">LwContext.nr_h_only</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id8"><code class="docutils literal notranslate"><span class="pre">LwContext.kwargs</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id9"><code class="docutils literal notranslate"><span class="pre">LwContext.nr_h_only</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwContext.nr_system"><code class="docutils literal notranslate"><span class="pre">LwContext.nr_system()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwContext.prd_redistribute"><code class="docutils literal notranslate"><span class="pre">LwContext.prd_redistribute()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id10"><code class="docutils literal notranslate"><span class="pre">LwContext.pressure_target</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwContext.rel_diff_ng_accelerate"><code class="docutils literal notranslate"><span class="pre">LwContext.rel_diff_ng_accelerate()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwContext.rel_diff_pops"><code class="docutils literal notranslate"><span class="pre">LwContext.rel_diff_pops()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwContext.set_formal_solver"><code class="docutils literal notranslate"><span class="pre">LwContext.set_formal_solver()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwContext.set_fs_iter_scheme"><code class="docutils literal notranslate"><span class="pre">LwContext.set_fs_iter_scheme()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwContext.set_interp_fn"><code class="docutils literal notranslate"><span class="pre">LwContext.set_interp_fn()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwContext.set_pressure_target"><code class="docutils literal notranslate"><span class="pre">LwContext.set_pressure_target()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwContext.setup_stokes"><code class="docutils literal notranslate"><span class="pre">LwContext.setup_stokes()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwContext.single_stokes_fs"><code class="docutils literal notranslate"><span class="pre">LwContext.single_stokes_fs()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwContext.spect"><code class="docutils literal notranslate"><span class="pre">LwContext.spect</span></code></a></li>
@@ -734,8 +818,8 @@
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwFormalSolverManager.names"><code class="docutils literal notranslate"><span class="pre">LwFormalSolverManager.names</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwFormalSolverManager.default_formal_solver"><code class="docutils literal notranslate"><span class="pre">LwFormalSolverManager.default_formal_solver()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwFormalSolverManager.load_fs_from_path"><code class="docutils literal notranslate"><span class="pre">LwFormalSolverManager.load_fs_from_path()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id9"><code class="docutils literal notranslate"><span class="pre">LwFormalSolverManager.names</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id10"><code class="docutils literal notranslate"><span class="pre">LwFormalSolverManager.paths</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id11"><code class="docutils literal notranslate"><span class="pre">LwFormalSolverManager.names</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id12"><code class="docutils literal notranslate"><span class="pre">LwFormalSolverManager.paths</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#lightweaver.LwCompiled.LwFsIterationManager"><code class="docutils literal notranslate"><span class="pre">LwFsIterationManager</span></code></a><ul>
@@ -752,8 +836,8 @@
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwInterpFnManager.names"><code class="docutils literal notranslate"><span class="pre">LwInterpFnManager.names</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwInterpFnManager.default_interp"><code class="docutils literal notranslate"><span class="pre">LwInterpFnManager.default_interp()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwInterpFnManager.load_interp_fn_from_path"><code class="docutils literal notranslate"><span class="pre">LwInterpFnManager.load_interp_fn_from_path()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id11"><code class="docutils literal notranslate"><span class="pre">LwInterpFnManager.names</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id12"><code class="docutils literal notranslate"><span class="pre">LwInterpFnManager.paths</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id13"><code class="docutils literal notranslate"><span class="pre">LwInterpFnManager.names</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id14"><code class="docutils literal notranslate"><span class="pre">LwInterpFnManager.paths</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#lightweaver.LwCompiled.LwSpectrum"><code class="docutils literal notranslate"><span class="pre">LwSpectrum</span></code></a><ul>
@@ -797,7 +881,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwTransition.psi_V"><code class="docutils literal notranslate"><span class="pre">LwTransition.psi_V</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwTransition.recompute_gII"><code class="docutils literal notranslate"><span class="pre">LwTransition.recompute_gII()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwTransition.rho_prd"><code class="docutils literal notranslate"><span class="pre">LwTransition.rho_prd</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id13"><code class="docutils literal notranslate"><span class="pre">LwTransition.trans_model</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id15"><code class="docutils literal notranslate"><span class="pre">LwTransition.trans_model</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwTransition.type"><code class="docutils literal notranslate"><span class="pre">LwTransition.type</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwTransition.uv"><code class="docutils literal notranslate"><span class="pre">LwTransition.uv()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#lightweaver.LwCompiled.LwTransition.wavelength"><code class="docutils literal notranslate"><span class="pre">LwTransition.wavelength</span></code></a></li>
@@ -3644,6 +3728,10 @@ fraction.</p></li>
 (default: 0.0).</p></li>
 </ul>
 </dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – Hydrogen abundance must be 12.0 dex (1.0 relative), as all abundances
+    are relative to hydrogen.</p>
+</dd>
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="lightweaver.atomic_table.AtomicAbundance.apply_metallicity">
@@ -4522,9 +4610,105 @@ this.</p>
 
 </dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py" id="lightweaver.iterate_ctx.JfnkIteration">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">lightweaver.iterate_ctx.</span></span><span class="sig-name descname"><span class="pre">JfnkIteration</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#lightweaver.jfnk.JfnkSolver" title="lightweaver.jfnk.JfnkSolver"><span class="pre">JfnkSolver</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">pops_tol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/lightweaver/iterate_ctx.html#JfnkIteration"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.iterate_ctx.JfnkIteration" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Wrapper for the JFNK iteration compatible with MaliIteration.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>solver</strong> (<a class="reference internal" href="#lightweaver.jfnk.JfnkSolver" title="lightweaver.jfnk.JfnkSolver"><em>JfnkSolver</em></a>) – The solver object.</p></li>
+<li><p><strong>pops_tol</strong> (<em>float</em>) – The population convergence relative tolerance.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="lightweaver.iterate_ctx.JfnkIteration.formal_solution">
+<span class="sig-name descname"><span class="pre">formal_solution</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#lightweaver.iteration_update.IterationUpdate" title="lightweaver.iteration_update.IterationUpdate"><span class="pre">IterationUpdate</span></a></span></span><a class="reference internal" href="_modules/lightweaver/iterate_ctx.html#JfnkIteration.formal_solution"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.iterate_ctx.JfnkIteration.formal_solution" title="Link to this definition"></a></dt>
+<dd><p>Perform a formal solution, and return the change in J.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="lightweaver.iterate_ctx.JfnkIteration.prd_redistribute">
+<span class="sig-name descname"><span class="pre">prd_redistribute</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#lightweaver.iteration_update.IterationUpdate" title="lightweaver.iteration_update.IterationUpdate"><span class="pre">IterationUpdate</span></a></span></span><a class="reference internal" href="_modules/lightweaver/iterate_ctx.html#JfnkIteration.prd_redistribute"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.iterate_ctx.JfnkIteration.prd_redistribute" title="Link to this definition"></a></dt>
+<dd><p>Perform the PRD scattering integral.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="lightweaver.iterate_ctx.JfnkIteration.should_revert">
+<span class="sig-name descname"><span class="pre">should_revert</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="reference internal" href="_modules/lightweaver/iterate_ctx.html#JfnkIteration.should_revert"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.iterate_ctx.JfnkIteration.should_revert" title="Link to this definition"></a></dt>
+<dd><p>Decide whether the JFNK iteration fall back to MALI. Saves reason to
+<cite>revert_reason</cite>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>revert</strong> – Whether to revert to MALI.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>bool</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="lightweaver.iterate_ctx.JfnkIteration.summary">
+<span class="sig-name descname"><span class="pre">summary</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="reference internal" href="_modules/lightweaver/iterate_ctx.html#JfnkIteration.summary"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.iterate_ctx.JfnkIteration.summary" title="Link to this definition"></a></dt>
+<dd><p>Anything else to report at the end of the iteration.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="lightweaver.iterate_ctx.JfnkIteration.update_pops">
+<span class="sig-name descname"><span class="pre">update_pops</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#lightweaver.iteration_update.IterationUpdate" title="lightweaver.iteration_update.IterationUpdate"><span class="pre">IterationUpdate</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="_modules/lightweaver/iterate_ctx.html#JfnkIteration.update_pops"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.iterate_ctx.JfnkIteration.update_pops" title="Link to this definition"></a></dt>
+<dd><p>Update the populations towards statistical equilibrium, and return any
+lines to log.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="lightweaver.iterate_ctx.MaliIteration">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">lightweaver.iterate_ctx.</span></span><span class="sig-name descname"><span class="pre">MaliIteration</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Context</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_prd_sub_iter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prd_iter_tol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.01</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/lightweaver/iterate_ctx.html#MaliIteration"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.iterate_ctx.MaliIteration" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Wrapper around MALI in a form similar to JFNK to simplify iteration code.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ctx</strong> (<em>Context</em>) – The context.</p></li>
+<li><p><strong>max_prd_sub_iter</strong> (<em>int</em><em>, </em><em>optional</em>) – The maximum number of PRD sub-iterations (default: 3).</p></li>
+<li><p><strong>prd_iter_tol</strong> (<em>float</em><em>, </em><em>optional</em>) – The tolerance on rho in the sub-iterations (default: 1e-2).</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="lightweaver.iterate_ctx.MaliIteration.formal_solution">
+<span class="sig-name descname"><span class="pre">formal_solution</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#lightweaver.iteration_update.IterationUpdate" title="lightweaver.iteration_update.IterationUpdate"><span class="pre">IterationUpdate</span></a></span></span><a class="reference internal" href="_modules/lightweaver/iterate_ctx.html#MaliIteration.formal_solution"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.iterate_ctx.MaliIteration.formal_solution" title="Link to this definition"></a></dt>
+<dd><p>Perform a formal solution, and return the change in J.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="lightweaver.iterate_ctx.MaliIteration.prd_redistribute">
+<span class="sig-name descname"><span class="pre">prd_redistribute</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#lightweaver.iteration_update.IterationUpdate" title="lightweaver.iteration_update.IterationUpdate"><span class="pre">IterationUpdate</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="reference internal" href="_modules/lightweaver/iterate_ctx.html#MaliIteration.prd_redistribute"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.iterate_ctx.MaliIteration.prd_redistribute" title="Link to this definition"></a></dt>
+<dd><p>Perform the PRD scattering integral.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="lightweaver.iterate_ctx.MaliIteration.summary">
+<span class="sig-name descname"><span class="pre">summary</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="reference internal" href="_modules/lightweaver/iterate_ctx.html#MaliIteration.summary"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.iterate_ctx.MaliIteration.summary" title="Link to this definition"></a></dt>
+<dd><p>Anything else to report at the end of the iteration.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="lightweaver.iterate_ctx.MaliIteration.update_pops">
+<span class="sig-name descname"><span class="pre">update_pops</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#lightweaver.iteration_update.IterationUpdate" title="lightweaver.iteration_update.IterationUpdate"><span class="pre">IterationUpdate</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="_modules/lightweaver/iterate_ctx.html#MaliIteration.update_pops"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.iterate_ctx.MaliIteration.update_pops" title="Link to this definition"></a></dt>
+<dd><p>Update the populations towards statistical equilibrium, and return any
+lines to log.</p>
+</dd></dl>
+
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="lightweaver.iterate_ctx.iterate_ctx_se">
-<span class="sig-prename descclassname"><span class="pre">lightweaver.iterate_ctx.</span></span><span class="sig-name descname"><span class="pre">iterate_ctx_se</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Context</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Nscatter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_iter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">2000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prd</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">J_tol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.005</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pops_tol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.001</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rho_tol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prd_iter_tol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.01</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_prd_sub_iter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">print_interval</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quiet</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">convergence</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Type</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#lightweaver.iterate_ctx.ConvergenceCriteria" title="lightweaver.iterate_ctx.ConvergenceCriteria"><span class="pre">ConvergenceCriteria</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_final_convergence</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/lightweaver/iterate_ctx.html#iterate_ctx_se"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.iterate_ctx.iterate_ctx_se" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">lightweaver.iterate_ctx.</span></span><span class="sig-name descname"><span class="pre">iterate_ctx_se</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Context</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Nscatter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_iter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">2000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prd</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">J_tol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pops_tol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.001</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rho_tol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prd_iter_tol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.01</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_prd_sub_iter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">print_interval</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quiet</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">convergence</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Type</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#lightweaver.iterate_ctx.ConvergenceCriteria" title="lightweaver.iterate_ctx.ConvergenceCriteria"><span class="pre">ConvergenceCriteria</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_final_convergence</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'mali'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">jfnk_options</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#lightweaver.jfnk.JfnkOptions" title="lightweaver.jfnk.JfnkOptions"><span class="pre">JfnkOptions</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">update_model</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="pre">Context</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">bool</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/lightweaver/iterate_ctx.html#iterate_ctx_se"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.iterate_ctx.iterate_ctx_se" title="Link to this definition"></a></dt>
 <dd><p>Iterate a configured Context towards statistical equilibrium solution.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -4537,14 +4721,16 @@ this.</p>
 <li><p><strong>prd</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to perform PRD subiterations to estimate rho for PRD lines
 (default: False).</p></li>
 <li><p><strong>J_tol</strong> (<em>float</em><em>, </em><em>optional</em>) – The maximum relative change in J from one iteration to the next
-(default: 5e-3).</p></li>
+(default: 5e-3 for the ‘mali’ method and ignored for the ‘jfnk’ method
+unless provided (other than when taking MALI steps under JFNK)).</p></li>
 <li><p><strong>pops_tol</strong> (<em>float</em><em>, </em><em>optional</em>) – The maximum relative change in an atomic population from one iteration
 to the next (default: 1e-3).</p></li>
 <li><p><strong>rho_tol</strong> (<em>float</em><em>, </em><em>optional</em>) – The maximum relative change in rho for a PRD line on the final
 subiteration from one iteration to the next. If None, the change in rho
 will not be considered in judging convergence (default: None).</p></li>
 <li><p><strong>prd_iter_tol</strong> (<em>float</em><em>, </em><em>optional</em>) – The maximum relative change in rho for a PRD line below which PRD
-subiterations will cease for this iteration (default: 1e-2).</p></li>
+subiterations will cease for this iteration (default: 1e-2). Early
+stopping ignored by ‘jfnk’ method.</p></li>
 <li><p><strong>max_prd_sub_iter</strong> (<em>int</em><em>, </em><em>optional</em>) – The maximum number of PRD subiterations to make, whether or not rho has
 reached the tolerance of prd_iter_tol (which isn’t necessary every
 iteration). (Default: 3)</p></li>
@@ -4558,6 +4744,17 @@ will then be used.  (Default: DefaultConvergenceCriteria).</p></li>
 <li><p><strong>return_final_convergence</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to return the IterationUpdate objects used in the final
 convergence decision, if True, these will be returned in a list as the
 second return value. (Default: False).</p></li>
+<li><p><strong>method</strong> (<em>str</em><em>, </em><em>optional</em>) – The iteration method, ‘mali’ or ‘jfnk’ (default: ‘mali’). ‘jfnk’
+iterates with MALI until the population change falls below
+<cite>jfnk_options.switch_change</cite>, then switches to Jacobian-free
+Newton-Krylov iterations preconditioned by MALI (see
+<cite>lightweaver.jfnk</cite>).</p></li>
+<li><p><strong>jfnk_options</strong> (<a class="reference internal" href="#lightweaver.jfnk.JfnkOptions" title="lightweaver.jfnk.JfnkOptions"><em>JfnkOptions</em></a><em>, </em><em>optional</em>) – The options of the ‘jfnk’ method (default: <cite>JfnkOptions()</cite>).</p></li>
+<li><p><strong>update_model</strong> (<em>callable</em><em>(</em><em>Context</em><em>, </em><em>bool</em><em>)</em><em>, </em><em>optional</em>) – Called after each full iteration that has not converged (after the
+population and PRD updates), to update the model, e.g. the height scale
+of a hydrostatic atmosphere. It receives the context and whether this
+iteration is being printed in case it wants to log (default: None).
+Mostly present for Promweaver.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -4575,7 +4772,7 @@ second return value. (Default: False).</p></li>
 <span id="lightweaver-iteration-update-module"></span><h2>lightweaver.iteration_update module<a class="headerlink" href="#module-lightweaver.iteration_update" title="Link to this heading"></a></h2>
 <dl class="py class">
 <dt class="sig sig-object py" id="lightweaver.iteration_update.IterationUpdate">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">lightweaver.iteration_update.</span></span><span class="sig-name descname"><span class="pre">IterationUpdate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Context</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">crsw</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">updated_J</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dJ_max</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dJ_max_idx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">updated_pops</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dpops</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dpops_max_idx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ng_accelerated</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">bool</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">updated_ne</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dne_max</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dne_max_idx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">updated_rho</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Nprd_sub_iter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">drho</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">drho_max_idx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">updated_J_prd</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dJ_prd_max</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dJ_prd_max_idx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/lightweaver/iteration_update.html#IterationUpdate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.iteration_update.IterationUpdate" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">lightweaver.iteration_update.</span></span><span class="sig-name descname"><span class="pre">IterationUpdate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Context</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">crsw</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">updated_J</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dJ_max</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dJ_max_idx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">updated_pops</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dpops</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dpops_max_idx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ng_accelerated</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">bool</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">updated_ne</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dne_max</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dne_max_idx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">updated_nh_tot</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dnh_tot_max</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dnh_tot_max_idx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">updated_rho</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Nprd_sub_iter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">drho</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">drho_max_idx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">updated_J_prd</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dJ_prd_max</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dJ_prd_max_idx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/lightweaver/iteration_update.html#IterationUpdate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.iteration_update.IterationUpdate" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Stores the results of an iteration of one of the backend functions, and
 determines how to format this for printing. All changes refer to relative
@@ -4714,6 +4911,40 @@ population array.</p>
 </dd></dl>
 
 <dl class="py attribute">
+<dt class="sig sig-object py" id="lightweaver.iteration_update.IterationUpdate.updated_nh_tot">
+<span class="sig-name descname"><span class="pre">updated_nh_tot</span></span><a class="headerlink" href="#lightweaver.iteration_update.IterationUpdate.updated_nh_tot" title="Link to this definition"></a></dt>
+<dd><p>Whether the total hydrogen density was affected by the iteration
+(pressure conservation).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="lightweaver.iteration_update.IterationUpdate.dnh_tot_max">
+<span class="sig-name descname"><span class="pre">dnh_tot_max</span></span><a class="headerlink" href="#lightweaver.iteration_update.IterationUpdate.dnh_tot_max" title="Link to this definition"></a></dt>
+<dd><p>The maximum change in the total hydrogen density.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="lightweaver.iteration_update.IterationUpdate.dnh_tot_max_idx">
+<span class="sig-name descname"><span class="pre">dnh_tot_max_idx</span></span><a class="headerlink" href="#lightweaver.iteration_update.IterationUpdate.dnh_tot_max_idx" title="Link to this definition"></a></dt>
+<dd><p>The location of the maximum change in the total hydrogen density.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>int</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="lightweaver.iteration_update.IterationUpdate.updated_rho">
 <span class="sig-name descname"><span class="pre">updated_rho</span></span><a class="headerlink" href="#lightweaver.iteration_update.IterationUpdate.updated_rho" title="Link to this definition"></a></dt>
 <dd><p>Whether the iteration affected the value of rho_prd on PRD lines.</p>
@@ -4796,8 +5027,8 @@ flattened rho_prd array (Nlambda, Nspace).</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="lightweaver.iteration_update.IterationUpdate.dpops_max">
 <span class="sig-name descname"><span class="pre">dpops_max</span></span><a class="headerlink" href="#lightweaver.iteration_update.IterationUpdate.dpops_max" title="Link to this definition"></a></dt>
-<dd><p>The maximum population change (including ne) over the iteration
-(read-only property).</p>
+<dd><p>The maximum population change (including ne and nh_tot) over the
+iteration (read-only property).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>float</p>
@@ -4824,6 +5055,504 @@ subiteration (read-only property).</p>
 Lightweaver &lt; v0.8).</p>
 </dd></dl>
 
+</dd></dl>
+
+</section>
+<section id="module-lightweaver.jfnk">
+<span id="lightweaver-jfnk-module"></span><h2>lightweaver.jfnk module<a class="headerlink" href="#module-lightweaver.jfnk" title="Link to this heading"></a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="lightweaver.jfnk.AndersonAcceleration">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">lightweaver.jfnk.</span></span><span class="sig-name descname"><span class="pre">AndersonAcceleration</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">m</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/lightweaver/jfnk.html#AndersonAcceleration"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.jfnk.AndersonAcceleration" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Undamped Anderson acceleration of the PRD fixed-point iteration rho = P(x,
+rho), at fixed populations x. With rho_i as the rho used in iteration i, and
+P_i = P(x, rho_i). The residuals are f_i = P_i - rho_i. From the last m + 1
+pairs (rho_i, P_i), the next rho is rho_next = P_k - dP gamma, where gamma
+minimises the least squares problem <a href="#id16"><span class="problematic" id="id17">|f_k - dF gamma|</span></a> and dF and dP are the
+differences between successive f_i and p_i.  Starts to accelerate following
+the 2nd iteration.</p>
+<p>Only the differences dF and dP (m rows each, one difference per row) and
+the latest f and P are stored, i.e. 2m + 2 vectors, updated in place. The
+differences are held in a ring buffer as in the Ng implementation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>m</strong> (<em>int</em>) – The maximum number of differences kept (the history spans up to
+m + 1 iterations).</p>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="lightweaver.jfnk.AndersonAcceleration.reset">
+<span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/lightweaver/jfnk.html#AndersonAcceleration.reset"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.jfnk.AndersonAcceleration.reset" title="Link to this definition"></a></dt>
+<dd><p>Clear the history.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="lightweaver.jfnk.GmresResult">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">lightweaver.jfnk.</span></span><span class="sig-name descname"><span class="pre">GmresResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">iterations</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rel_residual</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/lightweaver/jfnk.html#GmresResult"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.jfnk.GmresResult" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Result of <cite>gmres</cite>.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="lightweaver.jfnk.GmresResult.iterations">
+<span class="sig-name descname"><span class="pre">iterations</span></span><a class="headerlink" href="#lightweaver.jfnk.GmresResult.iterations" title="Link to this definition"></a></dt>
+<dd><p>The number of applications of the operator.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>int</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="lightweaver.jfnk.GmresResult.rel_residual">
+<span class="sig-name descname"><span class="pre">rel_residual</span></span><a class="headerlink" href="#lightweaver.jfnk.GmresResult.rel_residual" title="Link to this definition"></a></dt>
+<dd><p>The GMRES estimate of the relative residual, <a href="#id18"><span class="problematic" id="id19">|b - A x|</span></a> / <a href="#id20"><span class="problematic" id="id21">|b|</span></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkOptions">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">lightweaver.jfnk.</span></span><span class="sig-name descname"><span class="pre">JfnkOptions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">switch_change</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">krylov_max</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">15</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eta_max</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ew_gamma</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.9</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fd_step</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0001</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">clamp</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fallback_residual</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">consecutive_mali_fallbacks</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">iteration_stall_length</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">j_update</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'ali'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prd_sub_iter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prd_anderson</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prd_anderson_restart</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.3</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/lightweaver/jfnk.html#JfnkOptions"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.jfnk.JfnkOptions" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Options for the JFNK iteration in <cite>iterate_ctx_se</cite>.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkOptions.switch_change">
+<span class="sig-name descname"><span class="pre">switch_change</span></span><a class="headerlink" href="#lightweaver.jfnk.JfnkOptions.switch_change" title="Link to this definition"></a></dt>
+<dd><p>The maximum relative population change of a MALI iteration below which
+Newton iterations take over (default: 0.1).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkOptions.krylov_max">
+<span class="sig-name descname"><span class="pre">krylov_max</span></span><a class="headerlink" href="#lightweaver.jfnk.JfnkOptions.krylov_max" title="Link to this definition"></a></dt>
+<dd><p>The maximum Krylov basis size, i.e. the maximum number of extra formal
+solutions per Newton step. Often denoted e.g. GMRES(15) (default: 15).
+If the basis is too small, the linear solve may fail to reduce the
+residual sufficiently and fall back to MALI.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>int</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkOptions.eta_max">
+<span class="sig-name descname"><span class="pre">eta_max</span></span><a class="headerlink" href="#lightweaver.jfnk.JfnkOptions.eta_max" title="Link to this definition"></a></dt>
+<dd><p>The maximum relative tolerance of the linear solve (forcing term)
+(default: 0.1).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkOptions.ew_gamma">
+<span class="sig-name descname"><span class="pre">ew_gamma</span></span><a class="headerlink" href="#lightweaver.jfnk.JfnkOptions.ew_gamma" title="Link to this definition"></a></dt>
+<dd><p>The gamma of the Eisenstat-Walker (choice 2) forcing term,
+eta = gamma (<a href="#id22"><span class="problematic" id="id23">|r_k|</span></a> / <a href="#id24"><span class="problematic" id="id25">|r_k-1|</span></a>)^2 (default: 0.9).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkOptions.fd_step">
+<span class="sig-name descname"><span class="pre">fd_step</span></span><a class="headerlink" href="#lightweaver.jfnk.JfnkOptions.fd_step" title="Link to this definition"></a></dt>
+<dd><p>The finite-difference step, as the largest relative change of any
+population (or the electron density) in a Jacobian-vector product
+(default: 1e-4). This seems quite robust to step sizes in double
+precision.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkOptions.clamp">
+<span class="sig-name descname"><span class="pre">clamp</span></span><a class="headerlink" href="#lightweaver.jfnk.JfnkOptions.clamp" title="Link to this definition"></a></dt>
+<dd><p>A Newton step never reduces a population (or the electron density)
+below this fraction of its value (default: 0.1).
+Where the clamp is active, all populations are replaced with a basic MALI step.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkOptions.fallback_residual">
+<span class="sig-name descname"><span class="pre">fallback_residual</span></span><a class="headerlink" href="#lightweaver.jfnk.JfnkOptions.fallback_residual" title="Link to this definition"></a></dt>
+<dd><p>If the relative residual of the linear solve is above this, the MALI
+step is taken instead (default: 0.5).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkOptions.consecutive_mali_fallbacks">
+<span class="sig-name descname"><span class="pre">consecutive_mali_fallbacks</span></span><a class="headerlink" href="#lightweaver.jfnk.JfnkOptions.consecutive_mali_fallbacks" title="Link to this definition"></a></dt>
+<dd><p>Revert to MALI after this many consecutive linear solve fallbacks
+everywhere (default: 3, 0 disables).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>int</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkOptions.iteration_stall_length">
+<span class="sig-name descname"><span class="pre">iteration_stall_length</span></span><a class="headerlink" href="#lightweaver.jfnk.JfnkOptions.iteration_stall_length" title="Link to this definition"></a></dt>
+<dd><p>Revert to MALI if the smallest preconditioned residual ||M^-1 F|| of the
+last n Newton steps is not at least 2x smaller than the smallest prior
+to these these (default: 10, 0 disables).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>int</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkOptions.j_update">
+<span class="sig-name descname"><span class="pre">j_update</span></span><a class="headerlink" href="#lightweaver.jfnk.JfnkOptions.j_update" title="Link to this definition"></a></dt>
+<dd><p>How the background-scattering J is updated. Because it is frozen during
+each Newton step, it receives a lot fewer Lambda iterations than in a
+traditional MALI solve. For minimal extra cost we can use an approximate
+lambda operator to accelerate it (‘ali’), or leave it as lambda
+iteration (‘lambda_iterate’).  (default: ‘ali’).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkOptions.prd_sub_iter">
+<span class="sig-name descname"><span class="pre">prd_sub_iter</span></span><a class="headerlink" href="#lightweaver.jfnk.JfnkOptions.prd_sub_iter" title="Link to this definition"></a></dt>
+<dd><p>Number of PRD sub-iterations to take between Newton steps. These are always taken, with no early exit. Must be at least 2. (default: 3).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>int</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkOptions.prd_anderson">
+<span class="sig-name descname"><span class="pre">prd_anderson</span></span><a class="headerlink" href="#lightweaver.jfnk.JfnkOptions.prd_anderson" title="Link to this definition"></a></dt>
+<dd><p>When PRD is enabled, rho is frozen for each Newton step, and updated
+between Newton steps. The goal is to “fully converge” rho in between
+each Newton step. This can be accelerated by Anderson acceleration
+across the PRD scattering sub-iterations. This variable represents the
+maximum memory of the Anderson acceleration (the number of differences
+kept). History is cleared each Newton step, and largest useful value is
+prd_sub_iter - 1. (default: 2, 0 disables Anderson acceleration).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>int</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkOptions.prd_anderson_restart">
+<span class="sig-name descname"><span class="pre">prd_anderson_restart</span></span><a class="headerlink" href="#lightweaver.jfnk.JfnkOptions.prd_anderson_restart" title="Link to this definition"></a></dt>
+<dd><p>Clear the Anderson history if PRD rho changes by more than this in a sub-iteration to prevent it from blowing up convergence with extrapolation. (default: 0.3).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkSolver">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">lightweaver.jfnk.</span></span><span class="sig-name descname"><span class="pre">JfnkSolver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Context</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#lightweaver.jfnk.JfnkOptions" title="lightweaver.jfnk.JfnkOptions"><span class="pre">JfnkOptions</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extra_params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">jacobian_extra_params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prd</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/lightweaver/jfnk.html#JfnkSolver"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.jfnk.JfnkSolver" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Use Jacobian-Free Newton-Krylov to solve a context towards convergence. See
+<cite>iterate_ctx_se</cite> for how it integrates with the main solver loop. Each step
+is <cite>begin_step</cite>, then <cite>newton_step</cite>.</p>
+<p>The unknowns u are the population fractions of the active atoms and, with
+charge conservation, the local relative electron density (with pressure
+conservation, nh_tot is constrained by the H level populations). Each vector
+is stored as one array [Nunknown, Nspace].</p>
+<p>Without charge conservation, each atom’s residual is F = Gamma x, with x = n
+/ n_total, with the equation of the most populated level (at the start of
+the step) replaced by sum(x) - 1 as usual. The preconditioning matrix M is
+then simply the block-diagonal MALI SE matrix.
+With charge conservation, the residual of the atoms solved by
+<cite>nr_post_update</cite> and of ne is that of the Newton-Raphson charge conservation
+system, and M its Jacobian (as assembled for <cite>nr_post_update</cite> in the MALI
+case). In case of <cite>nr_h_only</cite>, other any other active atoms are treated
+without charge conservation. With pressure conservation (a Context with
+<cite>conserve_pressure</cite>), the total particle density A nh_tot + ne (A the total
+abundance) is held at <cite>Context.pressure_target</cite>.
+This is provided nominally for Promweaver, though I’m sure other uses are
+available.</p>
+<p>With charge and/or pressure conservation background opacities are frozen (as
+in Lw MALI),but LTE fractions and H- populations are updated. When solving
+for pressure conservation, the line profiles are updated for each Newton
+step.  Similarly, with PRD, rho is frozen within each Newton step, and only
+updated between them, where we attempt to converge rho to close to its true
+fixed point.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ctx</strong> (<em>Context</em>) – The context to iterate.</p></li>
+<li><p><strong>options</strong> (<a class="reference internal" href="#lightweaver.jfnk.JfnkOptions" title="lightweaver.jfnk.JfnkOptions"><em>JfnkOptions</em></a><em>, </em><em>optional</em>) – The iteration options.</p></li>
+<li><p><strong>extra_params</strong> (<em>dict</em><em>, </em><em>optional</em>) – Extra parameters for the formal solution of each Newton step. (default:
+None)</p></li>
+<li><p><strong>jacobian_extra_params</strong> (<em>dict</em><em>, </em><em>optional</em>) – Extra parameters for the formal solutions (at frozen J) of the
+Jacobian-vector products. (default: None)</p></li>
+<li><p><strong>prd</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether we are in a PRD solve, updating rho after each Newton step
+(default: False).</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkSolver.apply">
+<span class="sig-name descname"><span class="pre">apply</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">v</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span></span></span><a class="reference internal" href="_modules/lightweaver/jfnk.html#JfnkSolver.apply"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.jfnk.JfnkSolver.apply" title="Link to this definition"></a></dt>
+<dd><p>M^-1 J v, with J v from a one-sided finite difference with relative
+perturbation size h (relative to the base state) (default h: <cite>fd_step</cite>).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkSolver.begin_step">
+<span class="sig-name descname"><span class="pre">begin_step</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#lightweaver.iteration_update.IterationUpdate" title="lightweaver.iteration_update.IterationUpdate"><span class="pre">IterationUpdate</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#lightweaver.iteration_update.IterationUpdate" title="lightweaver.iteration_update.IterationUpdate"><span class="pre">IterationUpdate</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="_modules/lightweaver/jfnk.html#JfnkSolver.begin_step"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.jfnk.JfnkSolver.begin_step" title="Link to this definition"></a></dt>
+<dd><p>Start a step: the formal solution at the current state, then compute the
+residual, MALI population update, and setup the preconditioner.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><ul class="simple">
+<li><p><strong>J_update</strong> (<em>IterationUpdate</em>) – The update of the formal solution.</p></li>
+<li><p><strong>pops_update</strong> (<em>IterationUpdate</em>) – The size of the MALI update from this formal solution.</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkSolver.compute_scale">
+<span class="sig-name descname"><span class="pre">compute_scale</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span></span></span><a class="reference internal" href="_modules/lightweaver/jfnk.html#JfnkSolver.compute_scale"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.jfnk.JfnkSolver.compute_scale" title="Link to this definition"></a></dt>
+<dd><p>The scale of each unknown [Nunknown, Nspace] (n_total of each atom, ne
+at the start of the step with charge conservation).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkSolver.evaluate">
+<span class="sig-name descname"><span class="pre">evaluate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">v</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span></span></span><a class="reference internal" href="_modules/lightweaver/jfnk.html#JfnkSolver.evaluate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.jfnk.JfnkSolver.evaluate" title="Link to this definition"></a></dt>
+<dd><p>The residual at u_base + alpha v (scaled units), by a formal solution at
+frozen J. The unperturbed state is restored afterwards.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkSolver.finish_step">
+<span class="sig-name descname"><span class="pre">finish_step</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/lightweaver/jfnk.html#JfnkSolver.finish_step"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.jfnk.JfnkSolver.finish_step" title="Link to this definition"></a></dt>
+<dd><p>Update J to the preserved value from the base state solve (and with
+pressure conservation the line profiles).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkSolver.mali_step">
+<span class="sig-name descname"><span class="pre">mali_step</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/lightweaver/jfnk.html#JfnkSolver.mali_step"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.jfnk.JfnkSolver.mali_step" title="Link to this definition"></a></dt>
+<dd><p>Take a single, linear, MALI step instead of an inexact Newton step.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkSolver.newton_step">
+<span class="sig-name descname"><span class="pre">newton_step</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">log</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/lightweaver/jfnk.html#JfnkSolver.newton_step"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.jfnk.JfnkSolver.newton_step" title="Link to this definition"></a></dt>
+<dd><p>Take a Newton step (or fall back to a MALI update if the linear solve fails).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>log</strong> (<em>callable</em><em>, </em><em>optional</em>) – A function to log information about the step.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkSolver.nh_tot">
+<span class="sig-name descname"><span class="pre">nh_tot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">u</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span></span></span><a class="reference internal" href="_modules/lightweaver/jfnk.html#JfnkSolver.nh_tot"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.jfnk.JfnkSolver.nh_tot" title="Link to this definition"></a></dt>
+<dd><p>sum(n_H) (unscaled).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkSolver.nr_charge_rows">
+<span class="sig-name descname"><span class="pre">nr_charge_rows</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span></span></span><a class="reference internal" href="_modules/lightweaver/jfnk.html#JfnkSolver.nr_charge_rows"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.jfnk.JfnkSolver.nr_charge_rows" title="Link to this definition"></a></dt>
+<dd><p>The state-vector row of each unknown of the charge (and pressure)
+conservation Newton-Raphson system.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkSolver.pops_update">
+<span class="sig-name descname"><span class="pre">pops_update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">du</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">u</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#lightweaver.iteration_update.IterationUpdate" title="lightweaver.iteration_update.IterationUpdate"><span class="pre">IterationUpdate</span></a></span></span><a class="reference internal" href="_modules/lightweaver/jfnk.html#JfnkSolver.pops_update"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.jfnk.JfnkSolver.pops_update" title="Link to this definition"></a></dt>
+<dd><p>The IterationUpdate of a change from u to u + du (both absolute): the
+maximum relative change <a href="#id26"><span class="problematic" id="id27">|du / u_new|</span></a> of each atom (and ne and nh_tot),
+and where it occurs, as stat_equil reports it (the flat index into the
+[Nlevel, Nspace] populations, or the depth index).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkSolver.prd_redistribute">
+<span class="sig-name descname"><span class="pre">prd_redistribute</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#lightweaver.iteration_update.IterationUpdate" title="lightweaver.iteration_update.IterationUpdate"><span class="pre">IterationUpdate</span></a></span></span><a class="reference internal" href="_modules/lightweaver/jfnk.html#JfnkSolver.prd_redistribute"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.jfnk.JfnkSolver.prd_redistribute" title="Link to this definition"></a></dt>
+<dd><p>After a step, update rho of the PRD lines with a fixed number of
+sub-iterations (no early exit), accelerated by Anderson acceleration.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>update</strong> – The update of the sub-iterations (their changes in rho before
+mixing).</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#lightweaver.iteration_update.IterationUpdate" title="lightweaver.iteration_update.IterationUpdate">IterationUpdate</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkSolver.precondition">
+<span class="sig-name descname"><span class="pre">precondition</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">res</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span></span></span><a class="reference internal" href="_modules/lightweaver/jfnk.html#JfnkSolver.precondition"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.jfnk.JfnkSolver.precondition" title="Link to this definition"></a></dt>
+<dd><p>Apply M^-1 to res (as residual) in scaled units. This is done by solving
+M x = res, as x must be M^-1 res. This is applied separately to the
+different chunks of the problem.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkSolver.residual">
+<span class="sig-name descname"><span class="pre">residual</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span></span></span><a class="reference internal" href="_modules/lightweaver/jfnk.html#JfnkSolver.residual"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.jfnk.JfnkSolver.residual" title="Link to this definition"></a></dt>
+<dd><p>The residual at the current state, from the current Gamma
+[Nunknown, Nspace].</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkSolver.restore">
+<span class="sig-name descname"><span class="pre">restore</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">snap</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/lightweaver/jfnk.html#JfnkSolver.restore"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.jfnk.JfnkSolver.restore" title="Link to this definition"></a></dt>
+<dd><p>Reset the simulation state to the provided snapshot <cite>snap</cite>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkSolver.set_state">
+<span class="sig-name descname"><span class="pre">set_state</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">v</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">clamp</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/lightweaver/jfnk.html#JfnkSolver.set_state"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.jfnk.JfnkSolver.set_state" title="Link to this definition"></a></dt>
+<dd><p>Set the state for a solve u = max(u_base + alpha v scale, clamp u_base),
+with v in scaled units.  With charge conservation, the LTE populations
+(and n_star of the active atoms) are updated for the new ne (and, with
+pressure conservation nh_tot is set to sum(n_H)).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkSolver.setup_preconditioner">
+<span class="sig-name descname"><span class="pre">setup_preconditioner</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/lightweaver/jfnk.html#JfnkSolver.setup_preconditioner"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.jfnk.JfnkSolver.setup_preconditioner" title="Link to this definition"></a></dt>
+<dd><p>Assemble the preconditioner (M) at the base state (from Gamma), acting
+on the scaled unknonwn vector, so that it has the right scale for the
+GMRES in scaled units. In practice, in SE M is per atom
+(self.se_precon), and for the whole system in the usual NR case. M is
+transposed from Gamma s.t. we can use np.linalg.solve in a batched way
+(depth first).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkSolver.snapshot">
+<span class="sig-name descname"><span class="pre">snapshot</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/lightweaver/jfnk.html#JfnkSolver.snapshot"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.jfnk.JfnkSolver.snapshot" title="Link to this definition"></a></dt>
+<dd><p>The state that a residual evaluation modifies: populations, ne, Gamma
+and C of the active atoms, and the LTE populations (n_star of every
+species) and H- populations. We could probably get away with a smaller
+set, but this works.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="lightweaver.jfnk.JfnkSolver.state">
+<span class="sig-name descname"><span class="pre">state</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">snap</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span></span></span><a class="reference internal" href="_modules/lightweaver/jfnk.html#JfnkSolver.state"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.jfnk.JfnkSolver.state" title="Link to this definition"></a></dt>
+<dd><p>Convert a snapshot <cite>snap</cite> to a state vector (unscaled).</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="lightweaver.jfnk.apply_givens">
+<span class="sig-prename descclassname"><span class="pre">lightweaver.jfnk.</span></span><span class="sig-name descname"><span class="pre">apply_givens</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">c</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">s</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">a</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="_modules/lightweaver/jfnk.html#apply_givens"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.jfnk.apply_givens" title="Link to this definition"></a></dt>
+<dd><p>Apply the Givens rotation (c, s) to the pair (a, b).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="lightweaver.jfnk.arnoldi_step">
+<span class="sig-prename descclassname"><span class="pre">lightweaver.jfnk.</span></span><span class="sig-name descname"><span class="pre">arnoldi_step</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">op</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="pre">ndarray</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">ndarray</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">V</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">ndarray</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">H</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/lightweaver/jfnk.html#arnoldi_step"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.jfnk.arnoldi_step" title="Link to this definition"></a></dt>
+<dd><p>The k+1th step of the Arnoldi process using modified Gram-Schmidt.
+Extend the orthonormal Krylov basis V (of length k + 1) by one vector, and fill column k of the Hessenberg matrix H, so that A V_k = V_k+1 H. Both are updated in place.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="lightweaver.jfnk.back_substitute">
+<span class="sig-prename descclassname"><span class="pre">lightweaver.jfnk.</span></span><span class="sig-name descname"><span class="pre">back_substitute</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">R</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">g</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span></span></span><a class="reference internal" href="_modules/lightweaver/jfnk.html#back_substitute"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.jfnk.back_substitute" title="Link to this definition"></a></dt>
+<dd><p>Solve R y = g for upper triangular R. This is only for the small Hessenberg matrix.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="lightweaver.jfnk.dot">
+<span class="sig-prename descclassname"><span class="pre">lightweaver.jfnk.</span></span><span class="sig-name descname"><span class="pre">dot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="reference internal" href="_modules/lightweaver/jfnk.html#dot"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.jfnk.dot" title="Link to this definition"></a></dt>
+<dd><p>The inner product of two arrays, avoiding BLAS and its potential threads.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="lightweaver.jfnk.givens">
+<span class="sig-prename descclassname"><span class="pre">lightweaver.jfnk.</span></span><span class="sig-name descname"><span class="pre">givens</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="_modules/lightweaver/jfnk.html#givens"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.jfnk.givens" title="Link to this definition"></a></dt>
+<dd><p>The Givens rotation (c, s) taking the pair (a, b) to (r, 0), and r.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="lightweaver.jfnk.gmres">
+<span class="sig-prename descclassname"><span class="pre">lightweaver.jfnk.</span></span><span class="sig-name descname"><span class="pre">gmres</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">op</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="pre">ndarray</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">ndarray</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_iter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">on_iter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#lightweaver.jfnk.GmresResult" title="lightweaver.jfnk.GmresResult"><span class="pre">GmresResult</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="_modules/lightweaver/jfnk.html#gmres"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.jfnk.gmres" title="Link to this definition"></a></dt>
+<dd><p>Solve A x = b by GMRES from x = 0, as a single cycle, using modified Gram-Schmidt Arnoldi with Givens rotations for conversion of the Hessenberg to upper-triangular, stopping at <a href="#id28"><span class="problematic" id="id29">|b - A x|</span></a> &lt;= tol <a href="#id30"><span class="problematic" id="id31">|b|</span></a>, or after max_iter applications of A.
+Preconditioning is anticipated to be pre-applied, i.e. pass M^-1 b for <cite>b</cite> and have <cite>op</cite> apply M^-1 A.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>op</strong> (<em>callable</em>) – op(v) returns A v, of the same shape as v.</p></li>
+<li><p><strong>b</strong> (<em>np.ndarray</em>) – The right-hand side (any shape).</p></li>
+<li><p><strong>tol</strong> (<em>float</em>) – The relative residual tolerance.</p></li>
+<li><p><strong>max_iter</strong> (<em>int</em>) – The maximum number of applications of A (Krylov basis size).</p></li>
+<li><p><strong>on_iter</strong> (<em>callable</em><em>, </em><em>optional</em>) – on_iter(k, rel_residual), called after each application.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>x</strong> (<em>np.ndarray</em>) – The solution, shaped as b.</p></li>
+<li><p><strong>result</strong> (<em>GmresResult</em>) – The number of iterations and the estimated relative residual.</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="lightweaver.jfnk.norm">
+<span class="sig-prename descclassname"><span class="pre">lightweaver.jfnk.</span></span><span class="sig-name descname"><span class="pre">norm</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="reference internal" href="_modules/lightweaver/jfnk.html#norm"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.jfnk.norm" title="Link to this definition"></a></dt>
+<dd><p>The 2-norm of an array.</p>
 </dd></dl>
 
 </section>
@@ -4926,6 +5655,92 @@ atmosphere.</p>
 <dd class="field-odd"><p>float</p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="lightweaver.nr_update.nr_pressure_post_update">
+<span class="sig-prename descclassname"><span class="pre">lightweaver.nr_update.</span></span><span class="sig-name descname"><span class="pre">nr_pressure_post_update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fd_collision_rates</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h_only</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ng_update</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/lightweaver/nr_update.html#nr_pressure_post_update"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.nr_update.nr_pressure_post_update" title="Link to this definition"></a></dt>
+<dd><p>Compute Newton-Raphson update of charge and pressure conservation. Is attached to the context. Updates the profiles after each step.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ctx</strong> (<em>Context</em>) – The context.</p></li>
+<li><p><strong>fd_collision_rates</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to use a finite difference approximation to the collisional
+rates to find the population gradient WRT ne (default: True i.e. use
+finite-difference, if False, collisional rates are ignored for this
+process.)</p></li>
+<li><p><strong>h_only</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to ignore atoms other than H in this system (default: False).</p></li>
+<li><p><strong>ng_update</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to apply Ng Acceleration (default: None, to apply automatic
+behaviour), as for <cite>nr_post_update</cite>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>update</strong> – The changes of the populations, ne, and nh_tot.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#lightweaver.iteration_update.IterationUpdate" title="lightweaver.iteration_update.IterationUpdate">IterationUpdate</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="lightweaver.nr_update.nr_pressure_system">
+<span class="sig-prename descclassname"><span class="pre">lightweaver.nr_update.</span></span><span class="sig-name descname"><span class="pre">nr_pressure_system</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">atoms</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dC</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">background_ne</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/lightweaver/nr_update.html#nr_pressure_system"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.nr_update.nr_pressure_system" title="Link to this definition"></a></dt>
+<dd><p>Construct the Newton-Raphson system for charge and pressure conservation,
+modifying that of <cite>nr_post_update</cite>. Hydrogen’s population conservation
+equation is replaced by a pressure conservation equation, and all other
+conservation equations gain a scaling off of H.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ctx</strong> (<em>Context</em>) – The context.</p></li>
+<li><p><strong>atoms</strong> – The inputs of the system (see <cite>nr_system_inputs</cite>).</p></li>
+<li><p><strong>dC</strong> – The inputs of the system (see <cite>nr_system_inputs</cite>).</p></li>
+<li><p><strong>background_ne</strong> – The inputs of the system (see <cite>nr_system_inputs</cite>).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>jacobian</strong> (<em>np.ndarray</em>) – [Neqn, Neqn, Nspace] (laid out as Gamma), with unknowns [n of each
+atom in turn, ne].</p></li>
+<li><p><strong>rhs</strong> (<em>np.ndarray</em>) – [Neqn, Nspace] -F such that the update d is the solution of jacobian d =
+rhs at each depth.</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="lightweaver.nr_update.nr_system_inputs">
+<span class="sig-prename descclassname"><span class="pre">lightweaver.nr_update.</span></span><span class="sig-name descname"><span class="pre">nr_system_inputs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fd_collision_rates</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h_only</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/lightweaver/nr_update.html#nr_system_inputs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.nr_update.nr_system_inputs" title="Link to this definition"></a></dt>
+<dd><p>The inputs of the charge conservation system at the current state: the atoms
+it updates, the finite-difference derivative of their collisional rates with
+respect to ne, and the electron density contributed by all other species.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ctx</strong> (<em>Context</em>) – The context.</p></li>
+<li><p><strong>fd_collision_rates</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to compute the collisional rate derivatives (default: True).</p></li>
+<li><p><strong>h_only</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether only hydrogen takes part (default: False).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>atoms</strong> (<em>list of LwAtom</em>) – The atoms of the system, in order.</p></li>
+<li><p><strong>dC</strong> (<em>list of np.ndarray</em>) – The derivatives of the collisional rates [Nlevel, Nlevel, Nspace] of
+each atom.</p></li>
+<li><p><strong>backgroundNe</strong> (<em>np.ndarray</em>) – The electron density from the other species [Nspace].</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="lightweaver.nr_update.refresh_profiles">
+<span class="sig-prename descclassname"><span class="pre">lightweaver.nr_update.</span></span><span class="sig-name descname"><span class="pre">refresh_profiles</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/lightweaver/nr_update.html#refresh_profiles"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#lightweaver.nr_update.refresh_profiles" title="Link to this definition"></a></dt>
+<dd><p>Recompute the line profiles (and flag the PRD gII as stale).</p>
 </dd></dl>
 
 </section>
@@ -6200,6 +7015,30 @@ under the argument names to <cite>__init__</cite>.</p>
 </dd></dl>
 
 <dl class="py attribute">
+<dt class="sig sig-object py" id="lightweaver.LwCompiled.LwContext.conserve_pressure">
+<span class="sig-name descname"><span class="pre">conserve_pressure</span></span><a class="headerlink" href="#lightweaver.LwCompiled.LwContext.conserve_pressure" title="Link to this definition"></a></dt>
+<dd><p>Whether pressure is being conserved in the calculations.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="lightweaver.LwCompiled.LwContext.pressure_target">
+<span class="sig-name descname"><span class="pre">pressure_target</span></span><a class="headerlink" href="#lightweaver.LwCompiled.LwContext.pressure_target" title="Link to this definition"></a></dt>
+<dd><p>The target total particle density A nh_tot + ne [m-3] for pressure
+conservation, or None without pressure conservation. Set it with
+<cite>set_pressure_target</cite>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>np.ndarray or None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="lightweaver.LwCompiled.LwContext.nr_h_only">
 <span class="sig-name descname"><span class="pre">nr_h_only</span></span><a class="headerlink" href="#lightweaver.LwCompiled.LwContext.nr_h_only" title="Link to this definition"></a></dt>
 <dd><p>Whether H is the only element included in charge conservation</p>
@@ -6272,6 +7111,7 @@ BackgroundProvider interface.</p></li>
 <li><p><strong>formal_solver</strong> (<em>str</em><em>, </em><em>optional</em>) – Name of formal_solver registered with the FormalSolvers object.</p></li>
 <li><p><strong>interp_fn</strong> (<em>str</em><em>, </em><em>optional</em>) – Name of interpolation function to use in the multi-dimensional formal
 solver. Must be registered with InterpFns.</p></li>
+<li><p><strong>conserve_pressure</strong> (<em>bool</em><em> or </em><em>float</em><em> or </em><em>np.ndarray</em><em>, </em><em>optional</em>) – Pressure conservation (requires charge conservation). Adjust the total hydrogen density to fix the gas pressure (A nh_tot + ne). Built for Promweaver. Conserves to the initial value if set to True, or to a given value if provided as a float/array. Updated by extended the Newton-Raphson charge conservation system, as done in DexRT. Default: None, i.e. nh_tot fixed.</p></li>
 </ul>
 </dd>
 </dl>
@@ -6375,6 +7215,12 @@ components.</p>
 <span class="sig-name descname"><span class="pre">conserve_charge</span></span><a class="headerlink" href="#id2" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="id3">
+<span class="sig-name descname"><span class="pre">conserve_pressure</span></span><a class="headerlink" href="#id3" title="Link to this definition"></a></dt>
+<dd><p>Whether pressure is being conserved (i.e. <cite>pressure_target</cite> is set).</p>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="lightweaver.LwCompiled.LwContext.construct_from_state_dict_with">
 <span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">construct_from_state_dict_with</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">atmos</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spect</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eq_pops</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ng_options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">init_sol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">conserve_charge</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nr_h_only</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">detailed_atom_prd</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hprd</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">preserve_profiles</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fromScratch</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">background_provider</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#lightweaver.LwCompiled.LwContext.construct_from_state_dict_with" title="Link to this definition"></a></dt>
@@ -6420,13 +7266,13 @@ stateDict.</p></li>
 </dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="id3">
-<span class="sig-name descname"><span class="pre">crsw_callback</span></span><a class="headerlink" href="#id3" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="id4">
+<span class="sig-name descname"><span class="pre">crsw_callback</span></span><a class="headerlink" href="#id4" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="id4">
-<span class="sig-name descname"><span class="pre">crsw_done</span></span><a class="headerlink" href="#id4" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="id5">
+<span class="sig-name descname"><span class="pre">crsw_done</span></span><a class="headerlink" href="#id5" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -6437,8 +7283,8 @@ parameters (LwDepthData).</p>
 </dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="id5">
-<span class="sig-name descname"><span class="pre">detailed_atom_prd</span></span><a class="headerlink" href="#id5" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="id6">
+<span class="sig-name descname"><span class="pre">detailed_atom_prd</span></span><a class="headerlink" href="#id6" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -6448,8 +7294,8 @@ parameters (LwDepthData).</p>
 </dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="id6">
-<span class="sig-name descname"><span class="pre">eq_pops</span></span><a class="headerlink" href="#id6" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="id7">
+<span class="sig-name descname"><span class="pre">eq_pops</span></span><a class="headerlink" href="#id7" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py method">
@@ -6478,7 +7324,7 @@ implication on boundary conditions in 2D.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="lightweaver.LwCompiled.LwContext.formal_sol_gamma_matrices">
-<span class="sig-name descname"><span class="pre">formal_sol_gamma_matrices</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fix_collisional_rates</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lambda_iterate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extra_params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#lightweaver.LwCompiled.LwContext.formal_sol_gamma_matrices" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">formal_sol_gamma_matrices</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fix_collisional_rates</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lambda_iterate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extra_params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frozen_radiation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#lightweaver.LwCompiled.LwContext.formal_sol_gamma_matrices" title="Link to this definition"></a></dt>
 <dd><p>Compute the formal solution across all wavelengths and fill in the
 Gamma matrix for each active atom, allowing the populations to then
 be updated using the radiative information.</p>
@@ -6493,6 +7339,11 @@ term to zero), may be useful in certain unstable situations
 (default: False).</p></li>
 <li><p><strong>extra_params</strong> (<em>dict</em><em>, </em><em>optional</em>) – Dict of extra parameters to be converted through the
 <cite>dict2ExtraParams</cite> function and passed onto the C++ core.</p></li>
+<li><p><strong>frozen_radiation</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to hold the radiation field fixed (default: False). If True,
+the Gamma matrices are computed at the current J, whilst J, I, the
+radiative rates etc are all left at their current values.  This is
+used to evaluate the statistical equilibrium residual with a
+perturbed population vector.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -6517,18 +7368,28 @@ term to zero), may be useful in certain unstable situations
 </dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="id7">
-<span class="sig-name descname"><span class="pre">kwargs</span></span><a class="headerlink" href="#id7" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="id8">
+<span class="sig-name descname"><span class="pre">kwargs</span></span><a class="headerlink" href="#id8" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="id8">
-<span class="sig-name descname"><span class="pre">nr_h_only</span></span><a class="headerlink" href="#id8" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="id9">
+<span class="sig-name descname"><span class="pre">nr_h_only</span></span><a class="headerlink" href="#id9" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="lightweaver.LwCompiled.LwContext.nr_system">
+<span class="sig-name descname"><span class="pre">nr_system</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">atoms</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dC</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backgroundNe</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dF</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rhs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#lightweaver.LwCompiled.LwContext.nr_system" title="Link to this definition"></a></dt>
+<dd><p>Set up and return the charge conservation Newton-Raphson system solved
+by <cite>nr_post_update</cite> at the current state, without solving it.
+dF [Neqn, Neqn, Nspace] and rhs [Neqn, Nspace] (laid out as Gamma), with
+dF dx = rhs at each depth k, and unknowns [n of each atom, ne].
+The arguments are those <cite>nr_system_inputs</cite> prepares.</p>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="lightweaver.LwCompiled.LwContext.prd_redistribute">
-<span class="sig-name descname"><span class="pre">prd_redistribute</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">max_iter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.01</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extra_params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#lightweaver.LwCompiled.LwContext.prd_redistribute" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">prd_redistribute</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">max_iter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.01</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extra_params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs_first</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#lightweaver.LwCompiled.LwContext.prd_redistribute" title="Link to this definition"></a></dt>
 <dd><p>Update emission profile ratio rho by computing the scattering integral
 for each prd line. Does not affect the populations, interleave before
 each formal solution for a standard problem.</p>
@@ -6541,6 +7402,11 @@ relative change in rho falls below this threshold then this function
 returns i.e. <cite>max_iter</cite> iterations do not need to be taken (Default: 1e-2).</p></li>
 <li><p><strong>extra_params</strong> (<em>dict</em><em>, </em><em>optional</em>) – Dict of extra parameters to be converted through the
 <cite>dict2ExtraParams</cite> function and passed onto the C++ core.</p></li>
+<li><p><strong>fs_first</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether each sub-iteration starts with the formal solution (over
+the PRD wavelengths) for the current rho and populations, then
+computes the new rho from it. By default, each sub-iteration
+computes the new rho from the existing J and rates, then updates
+these with a formal solution. (Default: False).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -6552,6 +7418,11 @@ returns i.e. <cite>max_iter</cite> iterations do not need to be taken (Default: 
 </dd>
 </dl>
 </dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="id10">
+<span class="sig-name descname"><span class="pre">pressure_target</span></span><a class="headerlink" href="#id10" title="Link to this definition"></a></dt>
+<dd></dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="lightweaver.LwCompiled.LwContext.rel_diff_ng_accelerate">
@@ -6581,6 +7452,21 @@ returns i.e. <cite>max_iter</cite> iterations do not need to be taken (Default: 
 <span class="sig-name descname"><span class="pre">set_interp_fn</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interp_fn</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#lightweaver.LwCompiled.LwContext.set_interp_fn" title="Link to this definition"></a></dt>
 <dd><p>For internal use. Set the interpolation function through the
 constructor.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="lightweaver.LwCompiled.LwContext.set_pressure_target">
+<span class="sig-name descname"><span class="pre">set_pressure_target</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">conserve_pressure</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#lightweaver.LwCompiled.LwContext.set_pressure_target" title="Link to this definition"></a></dt>
+<dd><p>Set (or clear) the target for pressure conservation: the total particle
+density A nh_tot + ne (A the total abundance), i.e.  P / (k T). Requires
+charge conservation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>conserve_pressure</strong> (<em>bool</em><em> or </em><em>float</em><em> or </em><em>np.ndarray</em><em> or </em><em>None</em>) – True to hold the current gas pressure, or the gas pressure to hold
+[Pa] as a scalar or an array [Nspace]. None or False stops
+conserving pressure.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
@@ -6861,13 +7747,13 @@ a shared library at <cite>path</cite>.</p>
 </dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="id9">
-<span class="sig-name descname"><span class="pre">names</span></span><a class="headerlink" href="#id9" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="id11">
+<span class="sig-name descname"><span class="pre">names</span></span><a class="headerlink" href="#id11" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="id10">
-<span class="sig-name descname"><span class="pre">paths</span></span><a class="headerlink" href="#id10" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="id12">
+<span class="sig-name descname"><span class="pre">paths</span></span><a class="headerlink" href="#id12" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 </dd></dl>
@@ -6970,13 +7856,13 @@ API, from a shared library at <cite>path</cite>.</p>
 </dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="id11">
-<span class="sig-name descname"><span class="pre">names</span></span><a class="headerlink" href="#id11" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="id13">
+<span class="sig-name descname"><span class="pre">names</span></span><a class="headerlink" href="#id13" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="id12">
-<span class="sig-name descname"><span class="pre">paths</span></span><a class="headerlink" href="#id12" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="id14">
+<span class="sig-name descname"><span class="pre">paths</span></span><a class="headerlink" href="#id14" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 </dd></dl>
@@ -7252,8 +8138,8 @@ in the case of PRD lines.</p>
 </dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="id13">
-<span class="sig-name descname"><span class="pre">trans_model</span></span><a class="headerlink" href="#id13" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="id15">
+<span class="sig-name descname"><span class="pre">trans_model</span></span><a class="headerlink" href="#id15" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">

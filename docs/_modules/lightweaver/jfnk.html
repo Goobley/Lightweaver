@@ -1,0 +1,1080 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>lightweaver.jfnk &mdash; Lightweaver  documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Lightweaver
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../auto_examples/index.html">Lightweaver Examples Gallery</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../migrating-to-1.0.html">Migrating to Lightweaver 1.0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../lightweaver-api.html">Lightweaver API Documentation</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Lightweaver</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">lightweaver.jfnk</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for lightweaver.jfnk</h1><div class="highlight"><pre>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.iteration_update</span><span class="w"> </span><span class="kn">import</span> <span class="n">IterationUpdate</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.nr_update</span><span class="w"> </span><span class="kn">import</span> <span class="n">nr_pressure_system</span><span class="p">,</span> <span class="n">nr_system_inputs</span><span class="p">,</span> <span class="n">refresh_profiles</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">Context</span>
+
+
+<div class="viewcode-block" id="JfnkOptions">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.jfnk.JfnkOptions">[docs]</a>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">JfnkOptions</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Options for the JFNK iteration in `iterate_ctx_se`.</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    switch_change : float</span>
+<span class="sd">        The maximum relative population change of a MALI iteration below which</span>
+<span class="sd">        Newton iterations take over (default: 0.1).</span>
+<span class="sd">    krylov_max : int</span>
+<span class="sd">        The maximum Krylov basis size, i.e. the maximum number of extra formal</span>
+<span class="sd">        solutions per Newton step. Often denoted e.g. GMRES(15) (default: 15).</span>
+<span class="sd">        If the basis is too small, the linear solve may fail to reduce the</span>
+<span class="sd">        residual sufficiently and fall back to MALI.</span>
+<span class="sd">    eta_max : float</span>
+<span class="sd">        The maximum relative tolerance of the linear solve (forcing term)</span>
+<span class="sd">        (default: 0.1).</span>
+<span class="sd">    ew_gamma : float</span>
+<span class="sd">        The gamma of the Eisenstat-Walker (choice 2) forcing term,</span>
+<span class="sd">        eta = gamma (|r_k| / |r_k-1|)^2 (default: 0.9).</span>
+<span class="sd">    fd_step : float</span>
+<span class="sd">        The finite-difference step, as the largest relative change of any</span>
+<span class="sd">        population (or the electron density) in a Jacobian-vector product</span>
+<span class="sd">        (default: 1e-4). This seems quite robust to step sizes in double</span>
+<span class="sd">        precision.</span>
+<span class="sd">    clamp : float</span>
+<span class="sd">        A Newton step never reduces a population (or the electron density)</span>
+<span class="sd">        below this fraction of its value (default: 0.1).</span>
+<span class="sd">        Where the clamp is active, all populations are replaced with a basic MALI step.</span>
+<span class="sd">    fallback_residual : float</span>
+<span class="sd">        If the relative residual of the linear solve is above this, the MALI</span>
+<span class="sd">        step is taken instead (default: 0.5).</span>
+<span class="sd">    consecutive_mali_fallbacks : int</span>
+<span class="sd">        Revert to MALI after this many consecutive linear solve fallbacks</span>
+<span class="sd">        everywhere (default: 3, 0 disables).</span>
+<span class="sd">    iteration_stall_length : int</span>
+<span class="sd">        Revert to MALI if the smallest preconditioned residual ||M^-1 F|| of the</span>
+<span class="sd">        last n Newton steps is not at least 2x smaller than the smallest prior</span>
+<span class="sd">        to these these (default: 10, 0 disables).</span>
+<span class="sd">    j_update : str</span>
+<span class="sd">        How the background-scattering J is updated. Because it is frozen during</span>
+<span class="sd">        each Newton step, it receives a lot fewer Lambda iterations than in a</span>
+<span class="sd">        traditional MALI solve. For minimal extra cost we can use an approximate</span>
+<span class="sd">        lambda operator to accelerate it ('ali'), or leave it as lambda</span>
+<span class="sd">        iteration ('lambda_iterate').  (default: 'ali').</span>
+<span class="sd">    prd_sub_iter : int</span>
+<span class="sd">        Number of PRD sub-iterations to take between Newton steps. These are always taken, with no early exit. Must be at least 2. (default: 3).</span>
+<span class="sd">    prd_anderson : int</span>
+<span class="sd">        When PRD is enabled, rho is frozen for each Newton step, and updated</span>
+<span class="sd">        between Newton steps. The goal is to "fully converge" rho in between</span>
+<span class="sd">        each Newton step. This can be accelerated by Anderson acceleration</span>
+<span class="sd">        across the PRD scattering sub-iterations. This variable represents the</span>
+<span class="sd">        maximum memory of the Anderson acceleration (the number of differences</span>
+<span class="sd">        kept). History is cleared each Newton step, and largest useful value is</span>
+<span class="sd">        prd_sub_iter - 1. (default: 2, 0 disables Anderson acceleration).</span>
+<span class="sd">    prd_anderson_restart : float</span>
+<span class="sd">        Clear the Anderson history if PRD rho changes by more than this in a sub-iteration to prevent it from blowing up convergence with extrapolation. (default: 0.3).</span>
+<span class="sd">    """</span>
+
+    <span class="n">switch_change</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.1</span>
+    <span class="n">krylov_max</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">15</span>
+    <span class="n">eta_max</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.1</span>
+    <span class="n">ew_gamma</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.9</span>
+    <span class="n">fd_step</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-4</span>
+    <span class="n">clamp</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.1</span>
+    <span class="n">fallback_residual</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.5</span>
+    <span class="n">consecutive_mali_fallbacks</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span>
+    <span class="n">iteration_stall_length</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span>
+    <span class="n">j_update</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'ali'</span>
+    <span class="n">prd_sub_iter</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span>
+    <span class="n">prd_anderson</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2</span>
+    <span class="n">prd_anderson_restart</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.3</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">j_update</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'ali'</span><span class="p">,</span> <span class="s1">'lambda_iterate'</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"j_update must be 'ali' or 'lambda_iterate', not </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">j_update</span><span class="si">!r}</span><span class="s2">."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">consecutive_mali_fallbacks</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">iteration_stall_length</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'consecutive_mali_fallbacks and iteration_stall_length must be &gt;= 0.'</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">prd_anderson</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'prd_anderson must be &gt;= 0, not </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">prd_anderson</span><span class="si">}</span><span class="s1">.'</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">prd_sub_iter</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s1">'prd_sub_iter must be &gt;= 2 (a single PRD sub-iteration per Newton step '</span>
+                <span class="sa">f</span><span class="s1">'can diverge), not </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">prd_sub_iter</span><span class="si">}</span><span class="s1">.'</span>
+            <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="AndersonAcceleration">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.jfnk.AndersonAcceleration">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">AndersonAcceleration</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Undamped Anderson acceleration of the PRD fixed-point iteration rho = P(x,</span>
+<span class="sd">    rho), at fixed populations x. With rho_i as the rho used in iteration i, and</span>
+<span class="sd">    P_i = P(x, rho_i). The residuals are f_i = P_i - rho_i. From the last m + 1</span>
+<span class="sd">    pairs (rho_i, P_i), the next rho is rho_next = P_k - dP gamma, where gamma</span>
+<span class="sd">    minimises the least squares problem |f_k - dF gamma| and dF and dP are the</span>
+<span class="sd">    differences between successive f_i and p_i.  Starts to accelerate following</span>
+<span class="sd">    the 2nd iteration.</span>
+
+<span class="sd">    Only the differences dF and dP (m rows each, one difference per row) and</span>
+<span class="sd">    the latest f and P are stored, i.e. 2m + 2 vectors, updated in place. The</span>
+<span class="sd">    differences are held in a ring buffer as in the Ng implementation.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    m : int</span>
+<span class="sd">        The maximum number of differences kept (the history spans up to</span>
+<span class="sd">        m + 1 iterations).</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">m</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">m</span> <span class="o">=</span> <span class="n">m</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+
+<div class="viewcode-block" id="AndersonAcceleration.reset">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.jfnk.AndersonAcceleration.reset">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">reset</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Clear the history.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">dF</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">dP</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">f_prev</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">p_prev</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="c1"># NOTE(cmo): Number of differences stored</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">n_diff</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="c1"># NOTE(cmo): Next slot is n_taken % self.m</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">n_taken</span> <span class="o">=</span> <span class="mi">0</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rho</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">p</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the rho to use in the next iteration, from rho, the rho used in</span>
+<span class="sd">        the latest one, and p = P(x, rho), the rho it produced (flattened to 1D</span>
+<span class="sd">        arrays).</span>
+<span class="sd">        """</span>
+        <span class="n">f</span> <span class="o">=</span> <span class="n">p</span> <span class="o">-</span> <span class="n">rho</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">f_prev</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">f_prev</span> <span class="o">=</span> <span class="n">f</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">p_prev</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">p</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">dF</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">dF</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">m</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">dP</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">m</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+        <span class="n">slot</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_taken</span> <span class="o">%</span> <span class="bp">self</span><span class="o">.</span><span class="n">m</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">subtract</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">f_prev</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">dF</span><span class="p">[</span><span class="n">slot</span><span class="p">])</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">subtract</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">p_prev</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">dP</span><span class="p">[</span><span class="n">slot</span><span class="p">])</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">n_taken</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">n_diff</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_diff</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">m</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">f_prev</span><span class="p">[</span><span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">f</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">p_prev</span><span class="p">[</span><span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">p</span>
+
+        <span class="n">rows</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_diff</span>
+        <span class="n">gamma</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">lstsq</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dF</span><span class="p">[:</span><span class="n">rows</span><span class="p">]</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">rcond</span><span class="o">=</span><span class="kc">None</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">p</span> <span class="o">-</span> <span class="n">gamma</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">dP</span><span class="p">[:</span><span class="n">rows</span><span class="p">]</span></div>
+
+
+
+<div class="viewcode-block" id="dot">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.jfnk.dot">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">dot</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The inner product of two arrays, avoiding BLAS and its potential threads.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="n">b</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="norm">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.jfnk.norm">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">norm</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The 2-norm of an array.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">dot</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">a</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="arnoldi_step">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.jfnk.arnoldi_step">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">arnoldi_step</span><span class="p">(</span>
+    <span class="n">op</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span>
+    <span class="n">V</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span>  <span class="c1"># noqa: N803</span>
+    <span class="n">H</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>  <span class="c1"># noqa: N803</span>
+    <span class="n">k</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The k+1th step of the Arnoldi process using modified Gram-Schmidt.</span>
+<span class="sd">    Extend the orthonormal Krylov basis V (of length k + 1) by one vector, and fill column k of the Hessenberg matrix H, so that A V_k = V_k+1 H. Both are updated in place.</span>
+<span class="sd">    """</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="n">op</span><span class="p">(</span><span class="n">V</span><span class="p">[</span><span class="n">k</span><span class="p">])</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">H</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">dot</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">V</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+        <span class="n">w</span> <span class="o">=</span> <span class="n">w</span> <span class="o">-</span> <span class="n">H</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span> <span class="o">*</span> <span class="n">V</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+    <span class="n">H</span><span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">norm</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+    <span class="c1"># NOTE(cmo): A zero norm means we got no new orthogonal information for V,</span>
+    <span class="c1"># so extend it with a 0 vector to keep shapes consistent.</span>
+    <span class="n">V</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">w</span> <span class="o">/</span> <span class="n">H</span><span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span> <span class="k">if</span> <span class="n">H</span><span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">0.0</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">w</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="givens">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.jfnk.givens">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">givens</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The Givens rotation (c, s) taking the pair (a, b) to (r, 0), and r.</span>
+<span class="sd">    """</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">a</span> <span class="o">/</span> <span class="n">r</span><span class="p">,</span> <span class="n">b</span> <span class="o">/</span> <span class="n">r</span><span class="p">,</span> <span class="n">r</span></div>
+
+
+
+<div class="viewcode-block" id="apply_givens">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.jfnk.apply_givens">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">apply_givens</span><span class="p">(</span><span class="n">c</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">s</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">a</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Apply the Givens rotation (c, s) to the pair (a, b).</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">c</span> <span class="o">*</span> <span class="n">a</span> <span class="o">+</span> <span class="n">s</span> <span class="o">*</span> <span class="n">b</span><span class="p">,</span> <span class="o">-</span><span class="n">s</span> <span class="o">*</span> <span class="n">a</span> <span class="o">+</span> <span class="n">c</span> <span class="o">*</span> <span class="n">b</span></div>
+
+
+
+<div class="viewcode-block" id="back_substitute">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.jfnk.back_substitute">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">back_substitute</span><span class="p">(</span><span class="n">R</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">g</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>  <span class="c1"># noqa: N803</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Solve R y = g for upper triangular R. This is only for the small Hessenberg matrix.</span>
+<span class="sd">    """</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="n">g</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>
+        <span class="n">y</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">g</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-</span> <span class="n">R</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span> <span class="p">:]</span> <span class="o">@</span> <span class="n">y</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span> <span class="p">:])</span> <span class="o">/</span> <span class="n">R</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">i</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">y</span></div>
+
+
+
+<div class="viewcode-block" id="GmresResult">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.jfnk.GmresResult">[docs]</a>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">GmresResult</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Result of `gmres`.</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    iterations : int</span>
+<span class="sd">        The number of applications of the operator.</span>
+<span class="sd">    rel_residual : float</span>
+<span class="sd">        The GMRES estimate of the relative residual, |b - A x| / |b|.</span>
+<span class="sd">    """</span>
+
+    <span class="n">iterations</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">rel_residual</span><span class="p">:</span> <span class="nb">float</span></div>
+
+
+
+<div class="viewcode-block" id="gmres">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.jfnk.gmres">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">gmres</span><span class="p">(</span>
+    <span class="n">op</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span>
+    <span class="n">b</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">tol</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">max_iter</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">on_iter</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span> <span class="kc">None</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">GmresResult</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Solve A x = b by GMRES from x = 0, as a single cycle, using modified Gram-Schmidt Arnoldi with Givens rotations for conversion of the Hessenberg to upper-triangular, stopping at |b - A x| &lt;= tol |b|, or after max_iter applications of A.</span>
+<span class="sd">    Preconditioning is anticipated to be pre-applied, i.e. pass M^-1 b for `b` and have `op` apply M^-1 A.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    op : callable</span>
+<span class="sd">        op(v) returns A v, of the same shape as v.</span>
+<span class="sd">    b : np.ndarray</span>
+<span class="sd">        The right-hand side (any shape).</span>
+<span class="sd">    tol : float</span>
+<span class="sd">        The relative residual tolerance.</span>
+<span class="sd">    max_iter : int</span>
+<span class="sd">        The maximum number of applications of A (Krylov basis size).</span>
+<span class="sd">    on_iter : callable, optional</span>
+<span class="sd">        on_iter(k, rel_residual), called after each application.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    x : np.ndarray</span>
+<span class="sd">        The solution, shaped as b.</span>
+<span class="sd">    result : GmresResult</span>
+<span class="sd">        The number of iterations and the estimated relative residual.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">max_iter</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'max_iter must be at least 1, not </span><span class="si">{</span><span class="n">max_iter</span><span class="si">}</span><span class="s1">.'</span><span class="p">)</span>
+
+    <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+    <span class="n">beta</span> <span class="o">=</span> <span class="n">norm</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">beta</span> <span class="o">==</span> <span class="mf">0.0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">x</span><span class="p">,</span> <span class="n">GmresResult</span><span class="p">(</span><span class="n">iterations</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">rel_residual</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+
+    <span class="c1"># NOTE(cmo): V: orthonormal basis of the Krylov space.</span>
+    <span class="c1"># H: the Hessenberg matrix (A V_k = V_k+1 H), reduced to upper triangular by</span>
+    <span class="c1"># the Givens rotations (cs, sn) each iteration.</span>
+    <span class="c1"># g: the rotated right-hand side whose last entry is the residual norm.</span>
+    <span class="c1"># This directly follows the textbook gmres</span>
+    <span class="n">V</span> <span class="o">=</span> <span class="p">[</span><span class="n">b</span> <span class="o">/</span> <span class="n">beta</span><span class="p">]</span>
+    <span class="n">H</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">max_iter</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">max_iter</span><span class="p">))</span>
+    <span class="n">cs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">max_iter</span><span class="p">)</span>
+    <span class="n">sn</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">max_iter</span><span class="p">)</span>
+    <span class="n">g</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">max_iter</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">g</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">beta</span>
+    <span class="n">rel</span> <span class="o">=</span> <span class="mf">1.0</span>
+    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_iter</span><span class="p">):</span>
+        <span class="c1"># NOTE(cmo): Get the next direction in the Krylov basis and update the Hessenberg matrix</span>
+        <span class="n">arnoldi_step</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="n">V</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
+        <span class="c1"># NOTE(cmo): Apply the previous rotations to the new column, then zero</span>
+        <span class="c1"># its subdiagonal with a new one, which also rotates g.</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">k</span><span class="p">):</span>
+            <span class="n">H</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">k</span><span class="p">],</span> <span class="n">H</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">apply_givens</span><span class="p">(</span><span class="n">cs</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">sn</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">H</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">k</span><span class="p">],</span> <span class="n">H</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">k</span><span class="p">])</span>
+        <span class="n">cs</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="n">sn</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="n">H</span><span class="p">[</span><span class="n">k</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">givens</span><span class="p">(</span><span class="n">H</span><span class="p">[</span><span class="n">k</span><span class="p">,</span> <span class="n">k</span><span class="p">],</span> <span class="n">H</span><span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">k</span><span class="p">])</span>
+        <span class="n">H</span><span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="n">g</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="n">g</span><span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">apply_givens</span><span class="p">(</span><span class="n">cs</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="n">sn</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="n">g</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="mf">0.0</span><span class="p">)</span>
+        <span class="n">rel</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">g</span><span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="n">beta</span>
+
+        <span class="k">if</span> <span class="n">on_iter</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">on_iter</span><span class="p">(</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">rel</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">rel</span> <span class="o">&lt;=</span> <span class="n">tol</span><span class="p">:</span>
+            <span class="k">break</span>
+    <span class="c1"># NOTE(cmo): k is the iteration index, so we have k + 1 iterations done</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="n">k</span> <span class="o">+</span> <span class="mi">1</span>
+
+    <span class="c1"># NOTE(cmo): The result x = V y, with H y = g (now H is upper triangular).</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">back_substitute</span><span class="p">(</span><span class="n">H</span><span class="p">[:</span><span class="n">n</span><span class="p">,</span> <span class="p">:</span><span class="n">n</span><span class="p">],</span> <span class="n">g</span><span class="p">[:</span><span class="n">n</span><span class="p">])</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+        <span class="n">x</span> <span class="o">+=</span> <span class="n">y</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="n">V</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">x</span><span class="p">,</span> <span class="n">GmresResult</span><span class="p">(</span><span class="n">iterations</span><span class="o">=</span><span class="n">n</span><span class="p">,</span> <span class="n">rel_residual</span><span class="o">=</span><span class="n">rel</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="JfnkSolver">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.jfnk.JfnkSolver">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">JfnkSolver</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Use Jacobian-Free Newton-Krylov to solve a context towards convergence. See</span>
+<span class="sd">    `iterate_ctx_se` for how it integrates with the main solver loop. Each step</span>
+<span class="sd">    is `begin_step`, then `newton_step`.</span>
+
+<span class="sd">    The unknowns u are the population fractions of the active atoms and, with</span>
+<span class="sd">    charge conservation, the local relative electron density (with pressure</span>
+<span class="sd">    conservation, nh_tot is constrained by the H level populations). Each vector</span>
+<span class="sd">    is stored as one array [Nunknown, Nspace].</span>
+
+<span class="sd">    Without charge conservation, each atom's residual is F = Gamma x, with x = n</span>
+<span class="sd">    / n_total, with the equation of the most populated level (at the start of</span>
+<span class="sd">    the step) replaced by sum(x) - 1 as usual. The preconditioning matrix M is</span>
+<span class="sd">    then simply the block-diagonal MALI SE matrix.</span>
+<span class="sd">    With charge conservation, the residual of the atoms solved by</span>
+<span class="sd">    `nr_post_update` and of ne is that of the Newton-Raphson charge conservation</span>
+<span class="sd">    system, and M its Jacobian (as assembled for `nr_post_update` in the MALI</span>
+<span class="sd">    case). In case of `nr_h_only`, other any other active atoms are treated</span>
+<span class="sd">    without charge conservation. With pressure conservation (a Context with</span>
+<span class="sd">    `conserve_pressure`), the total particle density A nh_tot + ne (A the total</span>
+<span class="sd">    abundance) is held at `Context.pressure_target`.</span>
+<span class="sd">    This is provided nominally for Promweaver, though I'm sure other uses are</span>
+<span class="sd">    available.</span>
+
+<span class="sd">    With charge and/or pressure conservation background opacities are frozen (as</span>
+<span class="sd">    in Lw MALI),but LTE fractions and H- populations are updated. When solving</span>
+<span class="sd">    for pressure conservation, the line profiles are updated for each Newton</span>
+<span class="sd">    step.  Similarly, with PRD, rho is frozen within each Newton step, and only</span>
+<span class="sd">    updated between them, where we attempt to converge rho to close to its true</span>
+<span class="sd">    fixed point.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    ctx : Context</span>
+<span class="sd">        The context to iterate.</span>
+<span class="sd">    options : JfnkOptions, optional</span>
+<span class="sd">        The iteration options.</span>
+<span class="sd">    extra_params : dict, optional</span>
+<span class="sd">        Extra parameters for the formal solution of each Newton step. (default:</span>
+<span class="sd">        None)</span>
+<span class="sd">    jacobian_extra_params : dict, optional</span>
+<span class="sd">        Extra parameters for the formal solutions (at frozen J) of the</span>
+<span class="sd">        Jacobian-vector products. (default: None)</span>
+<span class="sd">    prd : bool, optional</span>
+<span class="sd">        Whether we are in a PRD solve, updating rho after each Newton step</span>
+<span class="sd">        (default: False).</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">ctx</span><span class="p">:</span> <span class="s1">'Context'</span><span class="p">,</span>
+        <span class="n">options</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">JfnkOptions</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">extra_params</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">jacobian_extra_params</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">prd</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ctx</span> <span class="o">=</span> <span class="n">ctx</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">opts</span> <span class="o">=</span> <span class="n">options</span> <span class="k">if</span> <span class="n">options</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">JfnkOptions</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">extra_params</span> <span class="o">=</span> <span class="n">extra_params</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">jacobian_extra_params</span> <span class="o">=</span> <span class="n">jacobian_extra_params</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">conserve_charge</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">conserve_charge</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">atoms</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">active_atoms</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">n_level</span> <span class="o">=</span> <span class="p">[</span><span class="n">atom</span><span class="o">.</span><span class="n">n</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">atom</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">atoms</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">offsets</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([[</span><span class="mi">0</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_level</span><span class="p">)])</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">Nspace</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">atoms</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">n</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">conserve_pressure</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">conserve_pressure</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">conserve_pressure</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">conserve_charge</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'Pressure conservation needs charge conservation.'</span><span class="p">)</span>
+        <span class="c1"># NOTE(cmo): Row of ne in the state vector (after all the atomic populations).</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ne_row</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">offsets</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">n_unknown</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ne_row</span> <span class="o">+</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">conserve_charge</span><span class="p">)</span>
+
+        <span class="c1"># NOTE(cmo): Which atom indicies to use the Newton-Raphson charge</span>
+        <span class="c1"># conservation residual (even if charge conservation is enabled, it may</span>
+        <span class="c1"># only be for H).</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">conserve_charge</span><span class="p">:</span>
+            <span class="n">nr_atoms</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">nr_system_inputs</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">fd_collision_rates</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">h_only</span><span class="o">=</span><span class="n">ctx</span><span class="o">.</span><span class="n">nr_h_only</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">nr_atom_idxs</span> <span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">atom_index</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">nr_atoms</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">nr_atom_idxs</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">se_atom_idxs</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">atoms</span><span class="p">))</span> <span class="k">if</span> <span class="n">i</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">nr_atom_idxs</span><span class="p">]</span>
+
+        <span class="c1"># NOTE(cmo): Angle-averaged ALO used for background scattering J.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">psi_bar</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">spect</span><span class="o">.</span><span class="n">J</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">opts</span><span class="o">.</span><span class="n">j_update</span> <span class="o">==</span> <span class="s1">'ali'</span> <span class="k">else</span> <span class="kc">None</span>
+
+        <span class="c1"># NOTE(cmo): Generate a flat list of prd transitions across all active atoms</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">prd_trans</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">if</span> <span class="n">prd</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">atoms</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">a</span><span class="o">.</span><span class="n">trans</span><span class="p">:</span>
+                    <span class="k">try</span><span class="p">:</span>
+                        <span class="n">t</span><span class="o">.</span><span class="n">rho_prd</span>
+                    <span class="k">except</span> <span class="ne">AttributeError</span><span class="p">:</span>
+                        <span class="k">continue</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">prd_trans</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">rho_accel</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">prd_trans</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">opts</span><span class="o">.</span><span class="n">prd_anderson</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">rho_accel</span> <span class="o">=</span> <span class="n">AndersonAcceleration</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">opts</span><span class="o">.</span><span class="n">prd_anderson</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">prev_res_norm</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1.0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">prev_eta</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">opts</span><span class="o">.</span><span class="n">eta_max</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">num_newton</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">num_krylov</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">num_fallback</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">num_substituted</span> <span class="o">=</span> <span class="mi">0</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">res_norms</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">fallbacks</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">atom_index</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">atom</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">a</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">atoms</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">a</span> <span class="ow">is</span> <span class="n">atom</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">i</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'Newton-Raphson atom not active.'</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">atom_rows</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">slice</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">slice</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">offsets</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">offsets</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">])</span>
+
+<div class="viewcode-block" id="JfnkSolver.snapshot">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.jfnk.JfnkSolver.snapshot">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">snapshot</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The state that a residual evaluation modifies: populations, ne, Gamma</span>
+<span class="sd">        and C of the active atoms, and the LTE populations (n_star of every</span>
+<span class="sd">        species) and H- populations. We could probably get away with a smaller</span>
+<span class="sd">        set, but this works.</span>
+<span class="sd">        """</span>
+        <span class="n">ctx</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ctx</span>
+        <span class="n">snap</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s1">'n'</span><span class="p">:</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">atoms</span><span class="p">],</span>
+            <span class="s1">'Gamma'</span><span class="p">:</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">Gamma</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">atoms</span><span class="p">],</span>
+            <span class="s1">'C'</span><span class="p">:</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">C</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">atoms</span><span class="p">],</span>
+        <span class="p">}</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">conserve_charge</span><span class="p">:</span>
+            <span class="n">eq_pops</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">eq_pops</span>
+            <span class="n">snap</span><span class="p">[</span><span class="s1">'ne'</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">atmos</span><span class="o">.</span><span class="n">ne</span><span class="p">)</span>
+            <span class="n">snap</span><span class="p">[</span><span class="s1">'n_star'</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">n_star</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">eq_pops</span><span class="o">.</span><span class="n">atomic_pops</span><span class="p">]</span>
+            <span class="n">snap</span><span class="p">[</span><span class="s1">'hmin'</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">eq_pops</span><span class="o">.</span><span class="n">hmin_pops</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">conserve_pressure</span><span class="p">:</span>
+            <span class="n">snap</span><span class="p">[</span><span class="s1">'nh_tot'</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">atmos</span><span class="o">.</span><span class="n">nh_tot</span><span class="p">)</span>
+            <span class="n">snap</span><span class="p">[</span><span class="s1">'n_total'</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">n_total</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">ctx</span><span class="o">.</span><span class="n">eq_pops</span><span class="o">.</span><span class="n">atomic_pops</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">snap</span></div>
+
+
+<div class="viewcode-block" id="JfnkSolver.restore">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.jfnk.JfnkSolver.restore">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">restore</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">snap</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Reset the simulation state to the provided snapshot `snap`.</span>
+<span class="sd">        """</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">a</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">atoms</span><span class="p">):</span>
+            <span class="n">a</span><span class="o">.</span><span class="n">n</span><span class="p">[</span><span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">snap</span><span class="p">[</span><span class="s1">'n'</span><span class="p">][</span><span class="n">i</span><span class="p">]</span>
+            <span class="n">a</span><span class="o">.</span><span class="n">Gamma</span><span class="p">[</span><span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">snap</span><span class="p">[</span><span class="s1">'Gamma'</span><span class="p">][</span><span class="n">i</span><span class="p">]</span>
+            <span class="n">a</span><span class="o">.</span><span class="n">C</span><span class="p">[</span><span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">snap</span><span class="p">[</span><span class="s1">'C'</span><span class="p">][</span><span class="n">i</span><span class="p">]</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">conserve_charge</span><span class="p">:</span>
+            <span class="n">eq_pops</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ctx</span><span class="o">.</span><span class="n">eq_pops</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">ctx</span><span class="o">.</span><span class="n">atmos</span><span class="o">.</span><span class="n">ne</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">snap</span><span class="p">[</span><span class="s1">'ne'</span><span class="p">]</span>
+            <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">n_star</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">eq_pops</span><span class="o">.</span><span class="n">atomic_pops</span><span class="p">,</span> <span class="n">snap</span><span class="p">[</span><span class="s1">'n_star'</span><span class="p">]):</span>
+                <span class="n">a</span><span class="o">.</span><span class="n">n_star</span><span class="p">[</span><span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">n_star</span>
+            <span class="n">eq_pops</span><span class="o">.</span><span class="n">hmin_pops</span><span class="p">[</span><span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">snap</span><span class="p">[</span><span class="s1">'hmin'</span><span class="p">]</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">conserve_pressure</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">ctx</span><span class="o">.</span><span class="n">atmos</span><span class="o">.</span><span class="n">nh_tot</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">snap</span><span class="p">[</span><span class="s1">'nh_tot'</span><span class="p">]</span>
+            <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">n_total</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ctx</span><span class="o">.</span><span class="n">eq_pops</span><span class="o">.</span><span class="n">atomic_pops</span><span class="p">,</span> <span class="n">snap</span><span class="p">[</span><span class="s1">'n_total'</span><span class="p">]):</span>
+                <span class="n">a</span><span class="o">.</span><span class="n">n_total</span><span class="p">[</span><span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">n_total</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">n_total</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">n_total</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">atoms</span><span class="p">]</span>
+
+<div class="viewcode-block" id="JfnkSolver.compute_scale">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.jfnk.JfnkSolver.compute_scale">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">compute_scale</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The scale of each unknown [Nunknown, Nspace] (n_total of each atom, ne</span>
+<span class="sd">        at the start of the step with charge conservation).</span>
+<span class="sd">        """</span>
+        <span class="n">scale</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">n_unknown</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">Nspace</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">nt</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_total</span><span class="p">()):</span>
+            <span class="n">scale</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">atom_rows</span><span class="p">(</span><span class="n">i</span><span class="p">)]</span> <span class="o">=</span> <span class="n">nt</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:]</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">conserve_charge</span><span class="p">:</span>
+            <span class="n">scale</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">ne_row</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">base</span><span class="p">[</span><span class="s1">'ne'</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">scale</span></div>
+
+
+<div class="viewcode-block" id="JfnkSolver.state">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.jfnk.JfnkSolver.state">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">state</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">snap</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Convert a snapshot `snap` to a state vector (unscaled).</span>
+<span class="sd">        """</span>
+        <span class="n">u</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">n_unknown</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">Nspace</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">atoms</span><span class="p">)):</span>
+            <span class="n">u</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">atom_rows</span><span class="p">(</span><span class="n">i</span><span class="p">)]</span> <span class="o">=</span> <span class="n">snap</span><span class="p">[</span><span class="s1">'n'</span><span class="p">][</span><span class="n">i</span><span class="p">]</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">conserve_charge</span><span class="p">:</span>
+            <span class="n">u</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">ne_row</span><span class="p">]</span> <span class="o">=</span> <span class="n">snap</span><span class="p">[</span><span class="s1">'ne'</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">u</span></div>
+
+
+<div class="viewcode-block" id="JfnkSolver.set_state">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.jfnk.JfnkSolver.set_state">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_state</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">alpha</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">clamp</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Set the state for a solve u = max(u_base + alpha v scale, clamp u_base),</span>
+<span class="sd">        with v in scaled units.  With charge conservation, the LTE populations</span>
+<span class="sd">        (and n_star of the active atoms) are updated for the new ne (and, with</span>
+<span class="sd">        pressure conservation nh_tot is set to sum(n_H)).</span>
+<span class="sd">        """</span>
+        <span class="n">u</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">u_base</span> <span class="o">+</span> <span class="n">alpha</span> <span class="o">*</span> <span class="n">v</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale</span><span class="p">,</span> <span class="n">clamp</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">u_base</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">a</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">atoms</span><span class="p">):</span>
+            <span class="n">a</span><span class="o">.</span><span class="n">n</span><span class="p">[</span><span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">u</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">atom_rows</span><span class="p">(</span><span class="n">i</span><span class="p">)]</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">conserve_pressure</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">ctx</span><span class="o">.</span><span class="n">atmos</span><span class="o">.</span><span class="n">nh_tot</span><span class="p">[:]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">nh_tot</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">conserve_charge</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">ctx</span><span class="o">.</span><span class="n">atmos</span><span class="o">.</span><span class="n">ne</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">u</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">ne_row</span><span class="p">]</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">ctx</span><span class="o">.</span><span class="n">eq_pops</span><span class="o">.</span><span class="n">update_lte_atoms_hmin_pops</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">ctx</span><span class="o">.</span><span class="n">atmos</span><span class="o">.</span><span class="n">py_atmos</span><span class="p">,</span>
+                <span class="n">conserve_charge</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+                <span class="n">update_totals</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">conserve_pressure</span><span class="p">,</span>
+                <span class="n">quiet</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="n">u</span></div>
+
+
+<div class="viewcode-block" id="JfnkSolver.nr_charge_rows">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.jfnk.JfnkSolver.nr_charge_rows">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">nr_charge_rows</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The state-vector row of each unknown of the charge (and pressure)</span>
+<span class="sd">        conservation Newton-Raphson system.</span>
+<span class="sd">        """</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">offsets</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">offsets</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">nr_atom_idxs</span><span class="p">]</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="bp">self</span><span class="o">.</span><span class="n">ne_row</span><span class="p">])</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="JfnkSolver.nh_tot">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.jfnk.JfnkSolver.nh_tot">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">nh_tot</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        sum(n_H) (unscaled).</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">u</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">atom_rows</span><span class="p">(</span><span class="mi">0</span><span class="p">)]</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="JfnkSolver.residual">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.jfnk.JfnkSolver.residual">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">residual</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The residual at the current state, from the current Gamma</span>
+<span class="sd">        [Nunknown, Nspace].</span>
+<span class="sd">        """</span>
+        <span class="n">ctx</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ctx</span>
+        <span class="n">F</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">n_unknown</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">Nspace</span><span class="p">))</span>
+        <span class="n">n_total</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_total</span><span class="p">()</span>
+        <span class="c1"># NOTE(cmo): Over the non-NR atoms</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">se_atom_idxs</span><span class="p">:</span>
+            <span class="n">a</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">atoms</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+            <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">n</span><span class="p">)</span> <span class="o">/</span> <span class="n">n_total</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="kc">None</span><span class="p">,</span> <span class="p">:]</span>
+            <span class="c1"># NOTE(cmo): Gamma.x at each depth</span>
+            <span class="n">Fa</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">einsum</span><span class="p">(</span><span class="s1">'ijk,jk-&gt;ik'</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">Gamma</span><span class="p">),</span> <span class="n">x</span><span class="p">)</span>
+            <span class="n">elim</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">i_elim</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+            <span class="n">Fa</span><span class="p">[</span><span class="n">elim</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">Nspace</span><span class="p">)]</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">-</span> <span class="mf">1.0</span>
+            <span class="n">F</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">atom_rows</span><span class="p">(</span><span class="n">i</span><span class="p">)]</span> <span class="o">=</span> <span class="n">Fa</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">conserve_charge</span><span class="p">:</span>
+            <span class="n">nr_atoms</span> <span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">atoms</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">nr_atom_idxs</span><span class="p">]</span>
+            <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">background_ne</span> <span class="o">=</span> <span class="n">nr_system_inputs</span><span class="p">(</span>
+                <span class="n">ctx</span><span class="p">,</span> <span class="n">fd_collision_rates</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">h_only</span><span class="o">=</span><span class="n">ctx</span><span class="o">.</span><span class="n">nr_h_only</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">conserve_pressure</span><span class="p">:</span>
+                <span class="c1"># NOTE(cmo): H's population conservation row is now the pressure equation.</span>
+                <span class="n">_</span><span class="p">,</span> <span class="n">rhs</span> <span class="o">=</span> <span class="n">nr_pressure_system</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">nr_atoms</span><span class="p">,</span> <span class="p">[],</span> <span class="n">background_ne</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">Neqn</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_level</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">nr_atom_idxs</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+                <span class="n">dF</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">Neqn</span><span class="p">,</span> <span class="n">Neqn</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">Nspace</span><span class="p">))</span>
+                <span class="n">rhs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">Neqn</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">Nspace</span><span class="p">))</span>
+                <span class="n">ctx</span><span class="o">.</span><span class="n">nr_system</span><span class="p">(</span><span class="n">nr_atoms</span><span class="p">,</span> <span class="p">[],</span> <span class="n">background_ne</span><span class="p">,</span> <span class="n">dF</span><span class="p">,</span> <span class="n">rhs</span><span class="p">)</span>
+            <span class="c1"># NOTE(cmo): rhs is -F of the Newton-Raphson system</span>
+            <span class="n">F</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">nr_charge_rows</span><span class="p">()]</span> <span class="o">=</span> <span class="o">-</span><span class="n">rhs</span>
+
+        <span class="k">return</span> <span class="n">F</span></div>
+
+
+<div class="viewcode-block" id="JfnkSolver.setup_preconditioner">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.jfnk.JfnkSolver.setup_preconditioner">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">setup_preconditioner</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Assemble the preconditioner (M) at the base state (from Gamma), acting</span>
+<span class="sd">        on the scaled unknonwn vector, so that it has the right scale for the</span>
+<span class="sd">        GMRES in scaled units. In practice, in SE M is per atom</span>
+<span class="sd">        (self.se_precon), and for the whole system in the usual NR case. M is</span>
+<span class="sd">        transposed from Gamma s.t. we can use np.linalg.solve in a batched way</span>
+<span class="sd">        (depth first).</span>
+<span class="sd">        """</span>
+        <span class="n">ctx</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ctx</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">se_precon</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">se_atom_idxs</span><span class="p">:</span>
+            <span class="n">a</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">atoms</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+            <span class="n">M</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">moveaxis</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">Gamma</span><span class="p">),</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+            <span class="c1"># NOTE(cmo): set the i_elim row at each depth (np advanced indexing</span>
+            <span class="c1"># -- paired element by element)</span>
+            <span class="n">M</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">Nspace</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">i_elim</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="p">:]</span> <span class="o">=</span> <span class="mf">1.0</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">se_precon</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">M</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">conserve_charge</span><span class="p">:</span>
+            <span class="n">nr_atoms</span><span class="p">,</span> <span class="n">dC</span><span class="p">,</span> <span class="n">background_ne</span> <span class="o">=</span> <span class="n">nr_system_inputs</span><span class="p">(</span>
+                <span class="n">ctx</span><span class="p">,</span> <span class="n">fd_collision_rates</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">h_only</span><span class="o">=</span><span class="n">ctx</span><span class="o">.</span><span class="n">nr_h_only</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">conserve_pressure</span><span class="p">:</span>
+                <span class="c1"># NOTE(cmo): M is simply the local NR Jacobian.</span>
+                <span class="n">dF</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">nr_pressure_system</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">nr_atoms</span><span class="p">,</span> <span class="n">dC</span><span class="p">,</span> <span class="n">background_ne</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">Neqn</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_level</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">nr_atom_idxs</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+                <span class="n">dF</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">Neqn</span><span class="p">,</span> <span class="n">Neqn</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">Nspace</span><span class="p">))</span>
+                <span class="n">rhs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">Neqn</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">Nspace</span><span class="p">))</span>
+                <span class="n">ctx</span><span class="o">.</span><span class="n">nr_system</span><span class="p">(</span><span class="n">nr_atoms</span><span class="p">,</span> <span class="n">dC</span><span class="p">,</span> <span class="n">background_ne</span><span class="p">,</span> <span class="n">dF</span><span class="p">,</span> <span class="n">rhs</span><span class="p">)</span>
+            <span class="c1"># NOTE(cmo): [Nspace, Neqn, Neqn] for the batched solve, as for Gamma.</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">nr_precon</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">moveaxis</span><span class="p">(</span><span class="n">dF</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+            <span class="c1"># NOTE(cmo): The Newton-Raphson system acts on unscaled unknowns,</span>
+            <span class="c1"># thus it must be scaled to work with the scaled unknown vector.</span>
+            <span class="c1"># That means scaling its columns. This is only needed for the NR</span>
+            <span class="c1"># regions, as MALI is linear with scale set only by the conservation</span>
+            <span class="c1"># equation (as the preconditioner is per-element in MALI).</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">nr_precon</span> <span class="o">*=</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">nr_charge_rows</span><span class="p">()]</span><span class="o">.</span><span class="n">T</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">,</span> <span class="p">:]</span></div>
+
+
+<div class="viewcode-block" id="JfnkSolver.precondition">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.jfnk.JfnkSolver.precondition">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">precondition</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">res</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Apply M^-1 to res (as residual) in scaled units. This is done by solving</span>
+<span class="sd">        M x = res, as x must be M^-1 res. This is applied separately to the</span>
+<span class="sd">        different chunks of the problem.</span>
+<span class="sd">        """</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty_like</span><span class="p">(</span><span class="n">res</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">se_atom_idxs</span><span class="p">:</span>
+            <span class="n">rows</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">atom_rows</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+            <span class="c1"># NOTE(cmo): res is [Nlevel, Nspace], but solve batches over the</span>
+            <span class="c1"># left axes. As of numpy 2.0 broadcasting rules, res needs to be</span>
+            <span class="c1"># [Nspace, Nlevel, 1] for batching, which we then index away again.</span>
+            <span class="n">result</span><span class="p">[</span><span class="n">rows</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">se_precon</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">res</span><span class="p">[</span><span class="n">rows</span><span class="p">]</span><span class="o">.</span><span class="n">T</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="kc">None</span><span class="p">])[</span><span class="o">...</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">T</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">conserve_charge</span><span class="p">:</span>
+            <span class="n">rows</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">nr_charge_rows</span><span class="p">()</span>
+            <span class="n">result</span><span class="p">[</span><span class="n">rows</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nr_precon</span><span class="p">,</span> <span class="n">res</span><span class="p">[</span><span class="n">rows</span><span class="p">]</span><span class="o">.</span><span class="n">T</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="kc">None</span><span class="p">])[</span><span class="o">...</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">T</span>
+        <span class="k">return</span> <span class="n">result</span></div>
+
+
+<div class="viewcode-block" id="JfnkSolver.evaluate">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.jfnk.JfnkSolver.evaluate">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">alpha</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The residual at u_base + alpha v (scaled units), by a formal solution at</span>
+<span class="sd">        frozen J. The unperturbed state is restored afterwards.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">set_state</span><span class="p">(</span><span class="n">alpha</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ctx</span><span class="o">.</span><span class="n">formal_sol_gamma_matrices</span><span class="p">(</span>
+            <span class="n">fix_collisional_rates</span><span class="o">=</span><span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">conserve_charge</span><span class="p">,</span>
+            <span class="n">frozen_radiation</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">extra_params</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">jacobian_extra_params</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">F</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">residual</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">restore</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">base</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">F</span></div>
+
+
+<div class="viewcode-block" id="JfnkSolver.apply">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.jfnk.JfnkSolver.apply">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">v</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">h</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        M^-1 J v, with J v from a one-sided finite difference with relative</span>
+<span class="sd">        perturbation size h (relative to the base state) (default h: `fd_step`).</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">h</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">h</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">opts</span><span class="o">.</span><span class="n">fd_step</span>
+        <span class="c1"># NOTE(cmo): Compute the step size eps s.t. eps v scale is a</span>
+        <span class="c1"># maximum relative perturbation of size h against u_base</span>
+        <span class="n">eps</span> <span class="o">=</span> <span class="n">h</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">v</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">u_base</span><span class="p">))</span>
+        <span class="n">F</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">eps</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">precondition</span><span class="p">((</span><span class="n">F</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">F0</span><span class="p">)</span> <span class="o">/</span> <span class="n">eps</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="JfnkSolver.pops_update">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.jfnk.JfnkSolver.pops_update">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">pops_update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">du</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">u</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IterationUpdate</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The IterationUpdate of a change from u to u + du (both absolute): the</span>
+<span class="sd">        maximum relative change |du / u_new| of each atom (and ne and nh_tot),</span>
+<span class="sd">        and where it occurs, as stat_equil reports it (the flat index into the</span>
+<span class="sd">        [Nlevel, Nspace] populations, or the depth index).</span>
+<span class="sd">        """</span>
+        <span class="n">u_new</span> <span class="o">=</span> <span class="n">u</span> <span class="o">+</span> <span class="n">du</span>
+        <span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">divide</span><span class="o">=</span><span class="s1">'ignore'</span><span class="p">,</span> <span class="n">invalid</span><span class="o">=</span><span class="s1">'ignore'</span><span class="p">):</span>
+            <span class="n">rel</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">u_new</span> <span class="o">!=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">du</span> <span class="o">/</span> <span class="n">u_new</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">)</span>
+
+        <span class="n">update</span> <span class="o">=</span> <span class="n">IterationUpdate</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">ctx</span><span class="p">,</span>
+            <span class="n">updated_pops</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">ng_accelerated</span><span class="o">=</span><span class="p">[</span><span class="kc">False</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">atoms</span><span class="p">),</span>
+        <span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">atoms</span><span class="p">)):</span>
+            <span class="n">block</span> <span class="o">=</span> <span class="n">rel</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">atom_rows</span><span class="p">(</span><span class="n">i</span><span class="p">)]</span>
+            <span class="n">idx</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">block</span><span class="p">))</span>
+            <span class="n">update</span><span class="o">.</span><span class="n">dpops</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">block</span><span class="o">.</span><span class="n">flat</span><span class="p">[</span><span class="n">idx</span><span class="p">]))</span>
+            <span class="n">update</span><span class="o">.</span><span class="n">dpops_max_idx</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">idx</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">conserve_charge</span><span class="p">:</span>
+            <span class="n">idx</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">rel</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">ne_row</span><span class="p">]))</span>
+            <span class="n">update</span><span class="o">.</span><span class="n">updated_ne</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="n">update</span><span class="o">.</span><span class="n">dne_max</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">rel</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">ne_row</span><span class="p">,</span> <span class="n">idx</span><span class="p">])</span>
+            <span class="n">update</span><span class="o">.</span><span class="n">dne_max_idx</span> <span class="o">=</span> <span class="n">idx</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">conserve_pressure</span><span class="p">:</span>
+            <span class="n">dnh</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">nh_tot</span><span class="p">(</span><span class="n">u</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">nh_tot</span><span class="p">(</span><span class="n">u_new</span><span class="p">))</span>
+            <span class="n">idx</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">dnh</span><span class="p">))</span>
+            <span class="n">update</span><span class="o">.</span><span class="n">updated_nh_tot</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="n">update</span><span class="o">.</span><span class="n">dnh_tot_max</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">dnh</span><span class="p">[</span><span class="n">idx</span><span class="p">])</span>
+            <span class="n">update</span><span class="o">.</span><span class="n">dnh_tot_max_idx</span> <span class="o">=</span> <span class="n">idx</span>
+        <span class="k">return</span> <span class="n">update</span></div>
+
+
+<div class="viewcode-block" id="JfnkSolver.begin_step">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.jfnk.JfnkSolver.begin_step">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">begin_step</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">IterationUpdate</span><span class="p">,</span> <span class="n">IterationUpdate</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Start a step: the formal solution at the current state, then compute the</span>
+<span class="sd">        residual, MALI population update, and setup the preconditioner.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        J_update : IterationUpdate</span>
+<span class="sd">            The update of the formal solution.</span>
+<span class="sd">        pops_update : IterationUpdate</span>
+<span class="sd">            The size of the MALI update from this formal solution.</span>
+<span class="sd">        """</span>
+        <span class="n">ctx</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ctx</span>
+        <span class="c1"># NOTE(cmo): Every residual of the step must see the same J, i.e. that</span>
+        <span class="c1"># used internally by the base formal solution, which then updates J.</span>
+        <span class="c1"># That updated J is stored until the end of the step.</span>
+        <span class="n">J</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">spect</span><span class="o">.</span><span class="n">J</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">J_lagged</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">J</span><span class="p">)</span>
+        <span class="n">extra_params</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">extra_params</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">extra_params</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">{}</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">opts</span><span class="o">.</span><span class="n">j_update</span> <span class="o">==</span> <span class="s1">'ali'</span><span class="p">:</span>
+            <span class="n">extra_params</span><span class="p">[</span><span class="s1">'PsiBar'</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">psi_bar</span>
+
+        <span class="n">J_update</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">formal_sol_gamma_matrices</span><span class="p">(</span><span class="n">extra_params</span><span class="o">=</span><span class="n">extra_params</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">opts</span><span class="o">.</span><span class="n">j_update</span> <span class="o">==</span> <span class="s1">'ali'</span><span class="p">:</span>
+            <span class="n">sca</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">background</span><span class="o">.</span><span class="n">sca</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">J_next</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">J_lagged</span> <span class="o">+</span> <span class="p">(</span><span class="n">J</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">J_lagged</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">psi_bar</span> <span class="o">*</span> <span class="n">sca</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">J_next</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">J</span><span class="p">)</span>
+
+        <span class="c1"># NOTE(cmo): Reset J and setup state for step</span>
+        <span class="n">J</span><span class="p">[</span><span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">J_lagged</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">base</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">u_base</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">base</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">scale</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">compute_scale</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">i_elim</span> <span class="o">=</span> <span class="p">{</span><span class="n">i</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">base</span><span class="p">[</span><span class="s1">'n'</span><span class="p">][</span><span class="n">i</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">se_atom_idxs</span><span class="p">}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">setup_preconditioner</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">F0</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">residual</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">r0</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">precondition</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">F0</span><span class="p">)</span>
+        <span class="n">pops_update</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">pops_update</span><span class="p">(</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">r0</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">u_base</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">J_update</span><span class="p">,</span> <span class="n">pops_update</span></div>
+
+
+<div class="viewcode-block" id="JfnkSolver.mali_step">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.jfnk.JfnkSolver.mali_step">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">mali_step</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Take a single, linear, MALI step instead of an inexact Newton step.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">set_state</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">r0</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">finish_step</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="JfnkSolver.finish_step">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.jfnk.JfnkSolver.finish_step">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">finish_step</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Update J to the preserved value from the base state solve (and with</span>
+<span class="sd">        pressure conservation the line profiles).</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ctx</span><span class="o">.</span><span class="n">spect</span><span class="o">.</span><span class="n">J</span><span class="p">[</span><span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">J_next</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">J_lagged</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">J_next</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">conserve_pressure</span><span class="p">:</span>
+            <span class="n">refresh_profiles</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ctx</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="JfnkSolver.prd_redistribute">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.jfnk.JfnkSolver.prd_redistribute">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">prd_redistribute</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IterationUpdate</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        After a step, update rho of the PRD lines with a fixed number of</span>
+<span class="sd">        sub-iterations (no early exit), accelerated by Anderson acceleration.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        update : IterationUpdate</span>
+<span class="sd">            The update of the sub-iterations (their changes in rho before</span>
+<span class="sd">            mixing).</span>
+<span class="sd">        """</span>
+        <span class="n">accel</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rho_accel</span>
+        <span class="k">if</span> <span class="n">accel</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="c1"># NOTE(cmo): Only accelerate within fixed population region (i.e.</span>
+            <span class="c1"># not across Newton steps)</span>
+            <span class="n">accel</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+
+        <span class="n">updates</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">opts</span><span class="o">.</span><span class="n">prd_sub_iter</span><span class="p">):</span>
+            <span class="c1"># NOTE(cmo): We flatten all the rhos into one contiguous vector for</span>
+            <span class="c1"># acceleration</span>
+            <span class="n">rho_used</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="k">if</span> <span class="n">accel</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">rho_used</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span>
+                    <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">rho_prd</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">prd_trans</span><span class="p">]</span>
+                <span class="p">)</span>
+            <span class="c1"># NOTE(cmo): The classical MALI PRD starts with a scattering integral, followed by a formal solution, as it assumes that the previous formal solution was valid for the current population state. That's not the case here, so we introduce fs_first, that runs a PRD FS, followed by the scattering integral. We also run 1 iteration n times, so we can tack our Anderson acceleration on.</span>
+            <span class="n">updates</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ctx</span><span class="o">.</span><span class="n">prd_redistribute</span><span class="p">(</span><span class="n">max_iter</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">fs_first</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+            <span class="k">if</span> <span class="n">accel</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">continue</span>
+
+            <span class="n">rho</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">rho_prd</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">prd_trans</span><span class="p">])</span>
+            <span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">divide</span><span class="o">=</span><span class="s1">'ignore'</span><span class="p">,</span> <span class="n">invalid</span><span class="o">=</span><span class="s1">'ignore'</span><span class="p">):</span>
+                <span class="n">change</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">rho</span> <span class="o">-</span> <span class="n">rho_used</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">rho</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmax</span><span class="p">(</span><span class="n">change</span><span class="p">)</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">opts</span><span class="o">.</span><span class="n">prd_anderson_restart</span><span class="p">:</span>
+                <span class="c1"># NOTE(cmo): Change was too large to use acceleration.</span>
+                <span class="n">accel</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+                <span class="k">continue</span>
+
+            <span class="n">mixed</span> <span class="o">=</span> <span class="n">accel</span><span class="p">(</span><span class="n">rho_used</span><span class="p">,</span> <span class="n">rho</span><span class="p">)</span>
+            <span class="c1"># NOTE(cmo): If rho goes negative anywhere in the accelerated</span>
+            <span class="c1"># vector, replace it with the iterated value.</span>
+            <span class="n">mixed</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">mixed</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">mixed</span><span class="p">,</span> <span class="n">rho</span><span class="p">)</span>
+            <span class="n">start</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">prd_trans</span><span class="p">:</span>
+                <span class="n">r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">rho_prd</span><span class="p">)</span>
+                <span class="n">r</span><span class="p">[</span><span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">mixed</span><span class="p">[</span><span class="n">start</span> <span class="p">:</span> <span class="n">start</span> <span class="o">+</span> <span class="n">r</span><span class="o">.</span><span class="n">size</span><span class="p">]</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+                <span class="n">start</span> <span class="o">+=</span> <span class="n">r</span><span class="o">.</span><span class="n">size</span>
+
+        <span class="n">update</span> <span class="o">=</span> <span class="n">updates</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">update</span><span class="o">.</span><span class="n">Nprd_sub_iter</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">Nprd_sub_iter</span> <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="n">updates</span><span class="p">)</span>
+        <span class="n">update</span><span class="o">.</span><span class="n">drho</span> <span class="o">=</span> <span class="p">[</span><span class="n">d</span> <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="n">updates</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">u</span><span class="o">.</span><span class="n">drho</span><span class="p">]</span>
+        <span class="n">update</span><span class="o">.</span><span class="n">drho_max_idx</span> <span class="o">=</span> <span class="p">[</span><span class="n">d</span> <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="n">updates</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">u</span><span class="o">.</span><span class="n">drho_max_idx</span><span class="p">]</span>
+        <span class="n">update</span><span class="o">.</span><span class="n">dJ_prd_max</span> <span class="o">=</span> <span class="p">[</span><span class="n">d</span> <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="n">updates</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">u</span><span class="o">.</span><span class="n">dJ_prd_max</span><span class="p">]</span>
+        <span class="n">update</span><span class="o">.</span><span class="n">dJ_prd_max_idx</span> <span class="o">=</span> <span class="p">[</span><span class="n">d</span> <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="n">updates</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">u</span><span class="o">.</span><span class="n">dJ_prd_max_idx</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">update</span></div>
+
+
+<div class="viewcode-block" id="JfnkSolver.newton_step">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.jfnk.JfnkSolver.newton_step">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">newton_step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">log</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">],</span> <span class="kc">None</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Take a Newton step (or fall back to a MALI update if the linear solve fails).</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        log : callable, optional</span>
+<span class="sd">            A function to log information about the step.</span>
+<span class="sd">        """</span>
+        <span class="n">opts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">opts</span>
+        <span class="n">b</span> <span class="o">=</span> <span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">r0</span>
+        <span class="n">res_norm</span> <span class="o">=</span> <span class="n">norm</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">r0</span><span class="p">)</span>
+
+        <span class="n">eta</span> <span class="o">=</span> <span class="n">opts</span><span class="o">.</span><span class="n">eta_max</span>
+        <span class="c1"># NOTE(cmo): If we have previous solves look at the contraction rate and</span>
+        <span class="c1"># use Eisenstat-Walker's choice 2 to estimate the forcing term to</span>
+        <span class="c1"># minimise the useful inner solver tolerance.</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">prev_res_norm</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">:</span>
+            <span class="n">eta</span> <span class="o">=</span> <span class="n">opts</span><span class="o">.</span><span class="n">ew_gamma</span> <span class="o">*</span> <span class="p">(</span><span class="n">res_norm</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">prev_res_norm</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+            <span class="n">safe</span> <span class="o">=</span> <span class="n">opts</span><span class="o">.</span><span class="n">ew_gamma</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">prev_eta</span><span class="o">**</span><span class="mi">2</span>
+            <span class="k">if</span> <span class="n">safe</span> <span class="o">&gt;</span> <span class="mf">0.1</span><span class="p">:</span>
+                <span class="n">eta</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">eta</span><span class="p">,</span> <span class="n">safe</span><span class="p">)</span>
+            <span class="n">eta</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">eta</span><span class="p">,</span> <span class="n">opts</span><span class="o">.</span><span class="n">eta_max</span><span class="p">)</span>
+
+        <span class="n">dx</span><span class="p">,</span> <span class="n">gm</span> <span class="o">=</span> <span class="n">gmres</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">apply</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">eta</span><span class="p">,</span> <span class="n">opts</span><span class="o">.</span><span class="n">krylov_max</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">num_newton</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">num_krylov</span> <span class="o">+=</span> <span class="n">gm</span><span class="o">.</span><span class="n">iterations</span>
+
+        <span class="n">fallback</span> <span class="o">=</span> <span class="n">gm</span><span class="o">.</span><span class="n">rel_residual</span> <span class="o">&gt;</span> <span class="n">opts</span><span class="o">.</span><span class="n">fallback_residual</span>
+        <span class="k">if</span> <span class="n">fallback</span><span class="p">:</span>
+            <span class="c1"># NOTE(cmo): Do a MALI step because GMRES can't reduce the residual enough</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">num_fallback</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">dx</span> <span class="o">=</span> <span class="n">b</span>
+
+        <span class="n">n_sub</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">fallback</span><span class="p">:</span>
+            <span class="c1"># NOTE(cmo): If the Newton step would be clamped replace the</span>
+            <span class="c1"># solution at this location with a MALI step (ensuring positivity</span>
+            <span class="c1"># plus a bit).</span>
+            <span class="n">clamped</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">u_base</span> <span class="o">+</span> <span class="n">dx</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale</span> <span class="o">&lt;</span> <span class="n">opts</span><span class="o">.</span><span class="n">clamp</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">u_base</span>
+            <span class="n">mask</span> <span class="o">=</span> <span class="n">clamped</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+            <span class="n">dx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">mask</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">dx</span><span class="p">)</span>
+            <span class="n">n_sub</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">mask</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">num_substituted</span> <span class="o">+=</span> <span class="n">n_sub</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">res_norms</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">res_norm</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">fallbacks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fallback</span><span class="p">)</span>
+        <span class="n">u_new</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">set_state</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">dx</span><span class="p">,</span> <span class="n">clamp</span><span class="o">=</span><span class="n">opts</span><span class="o">.</span><span class="n">clamp</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">finish_step</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="n">log</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">step_update</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">pops_update</span><span class="p">(</span><span class="n">u_new</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">u_base</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">u_base</span><span class="p">)</span>
+            <span class="n">log</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s1">'    JFNK: ||M^-1 F|| = </span><span class="si">{</span><span class="n">res_norm</span><span class="si">:</span><span class="s1">.3e</span><span class="si">}</span><span class="s1">, eta = </span><span class="si">{</span><span class="n">eta</span><span class="si">:</span><span class="s1">.2e</span><span class="si">}</span><span class="s1">, '</span>
+                <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">gm</span><span class="o">.</span><span class="n">iterations</span><span class="si">}</span><span class="s1"> Krylov (rel. residual </span><span class="si">{</span><span class="n">gm</span><span class="o">.</span><span class="n">rel_residual</span><span class="si">:</span><span class="s1">.2e</span><span class="si">}</span><span class="s1">)'</span>
+                <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="s2">", MALI fallback"</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">fallback</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s2">""</span><span class="si">}</span><span class="s1">, '</span>
+                <span class="sa">f</span><span class="s1">'MALI step at </span><span class="si">{</span><span class="n">n_sub</span><span class="si">}</span><span class="s1"> depths, '</span>
+                <span class="sa">f</span><span class="s1">'step max change </span><span class="si">{</span><span class="n">step_update</span><span class="o">.</span><span class="n">dpops_max</span><span class="si">:</span><span class="s1">.3e</span><span class="si">}</span><span class="s1">'</span>
+            <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">prev_res_norm</span> <span class="o">=</span> <span class="n">res_norm</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">prev_eta</span> <span class="o">=</span> <span class="n">eta</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2022, C. Osborne.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

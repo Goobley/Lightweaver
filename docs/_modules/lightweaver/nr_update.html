@@ -82,6 +82,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">.atomic_set</span><span class="w"> </span><span class="kn">import</span> <span class="n">lte_pops</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.atomic_table</span><span class="w"> </span><span class="kn">import</span> <span class="n">PeriodicTable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.deprecation</span><span class="w"> </span><span class="kn">import</span> <span class="n">accepts_old_kwargs</span><span class="p">,</span> <span class="n">remap_old_keys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExplodingMatrixError</span>
 
 
 <div class="viewcode-block" id="nr_post_update">
@@ -139,43 +140,8 @@
     <span class="k">if</span> <span class="n">ng_update</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">ng_update</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">conserve_charge</span>
 
-    <span class="n">atoms</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">active_atoms</span><span class="p">[:</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">h_only</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">active_atoms</span>
-    <span class="n">crswVal</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">crsw_callback</span><span class="o">.</span><span class="n">val</span>
-
-    <span class="k">if</span> <span class="n">h_only</span><span class="p">:</span>
-        <span class="n">backgroundAtoms</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="n">model</span> <span class="k">for</span> <span class="n">model</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">kwargs</span><span class="p">[</span><span class="s1">'spect'</span><span class="p">]</span><span class="o">.</span><span class="n">rad_set</span> <span class="k">if</span> <span class="n">model</span><span class="o">.</span><span class="n">element</span> <span class="o">!=</span> <span class="n">PeriodicTable</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-        <span class="p">]</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">backgroundAtoms</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">kwargs</span><span class="p">[</span><span class="s1">'spect'</span><span class="p">]</span><span class="o">.</span><span class="n">rad_set</span><span class="o">.</span><span class="n">detailed_atoms</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">kwargs</span><span class="p">[</span><span class="s1">'spect'</span><span class="p">]</span><span class="o">.</span><span class="n">rad_set</span><span class="o">.</span><span class="n">passive_atoms</span>
-        <span class="p">)</span>
-
-    <span class="n">backgroundNe</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">atmos</span><span class="o">.</span><span class="n">ne</span><span class="p">)</span>
-    <span class="k">for</span> <span class="n">atomModel</span> <span class="ow">in</span> <span class="n">backgroundAtoms</span><span class="p">:</span>
-        <span class="n">lteStages</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">l</span><span class="o">.</span><span class="n">stage</span> <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="n">atomModel</span><span class="o">.</span><span class="n">levels</span><span class="p">])</span>
-        <span class="n">atom</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">kwargs</span><span class="p">[</span><span class="s1">'eq_pops'</span><span class="p">]</span><span class="o">.</span><span class="n">atomic_pops</span><span class="p">[</span><span class="n">atomModel</span><span class="o">.</span><span class="n">element</span><span class="p">]</span>
-        <span class="n">backgroundNe</span> <span class="o">+=</span> <span class="p">(</span><span class="n">lteStages</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">atom</span><span class="o">.</span><span class="n">n</span><span class="p">[:,</span> <span class="p">:])</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-
+    <span class="n">atoms</span><span class="p">,</span> <span class="n">dC</span><span class="p">,</span> <span class="n">backgroundNe</span> <span class="o">=</span> <span class="n">nr_system_inputs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fd_collision_rates</span><span class="p">,</span> <span class="n">h_only</span><span class="p">)</span>
     <span class="n">neStart</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">atmos</span><span class="o">.</span><span class="n">ne</span><span class="p">)</span>
-
-    <span class="n">dC</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">if</span> <span class="n">fd_collision_rates</span><span class="p">:</span>
-        <span class="k">for</span> <span class="n">atom</span> <span class="ow">in</span> <span class="n">atoms</span><span class="p">:</span>
-            <span class="n">atom</span><span class="o">.</span><span class="n">compute_collisions</span><span class="p">(</span><span class="n">fill_diagonal</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-            <span class="n">Cprev</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">atom</span><span class="o">.</span><span class="n">C</span><span class="p">)</span>
-            <span class="n">pertSize</span> <span class="o">=</span> <span class="mf">1e-4</span>
-            <span class="n">pert</span> <span class="o">=</span> <span class="n">neStart</span> <span class="o">*</span> <span class="n">pertSize</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">atmos</span><span class="o">.</span><span class="n">ne</span><span class="p">[:]</span> <span class="o">+=</span> <span class="n">pert</span>
-            <span class="n">nStarPrev</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">atom</span><span class="o">.</span><span class="n">n_star</span><span class="p">)</span>
-            <span class="n">atom</span><span class="o">.</span><span class="n">n_star</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">lte_pops</span><span class="p">(</span>
-                <span class="n">atom</span><span class="o">.</span><span class="n">atomic_model</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">atmos</span><span class="o">.</span><span class="n">temperature</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">atmos</span><span class="o">.</span><span class="n">ne</span><span class="p">,</span> <span class="n">atom</span><span class="o">.</span><span class="n">n_total</span>
-            <span class="p">)</span>
-            <span class="n">atom</span><span class="o">.</span><span class="n">compute_collisions</span><span class="p">(</span><span class="n">fill_diagonal</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">atmos</span><span class="o">.</span><span class="n">ne</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">neStart</span>
-            <span class="n">atom</span><span class="o">.</span><span class="n">n_star</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">nStarPrev</span>
-            <span class="n">dC</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">crswVal</span> <span class="o">*</span> <span class="p">(</span><span class="n">atom</span><span class="o">.</span><span class="n">C</span> <span class="o">-</span> <span class="n">Cprev</span><span class="p">)</span> <span class="o">/</span> <span class="n">pert</span><span class="p">)</span>
-            <span class="n">atom</span><span class="o">.</span><span class="n">C</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">Cprev</span>
 
     <span class="k">if</span> <span class="n">time_dependent_data</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">time_dependent_data</span> <span class="o">=</span> <span class="n">remap_old_keys</span><span class="p">(</span>
@@ -201,6 +167,242 @@
     <span class="n">update</span><span class="o">.</span><span class="n">updated_ne</span> <span class="o">=</span> <span class="kc">True</span>
     <span class="n">update</span><span class="o">.</span><span class="n">dne_max</span> <span class="o">=</span> <span class="n">neDiffMax</span>
     <span class="n">update</span><span class="o">.</span><span class="n">dne_max_idx</span> <span class="o">=</span> <span class="n">neDiffMaxIdx</span>
+    <span class="k">return</span> <span class="n">update</span></div>
+
+
+
+<div class="viewcode-block" id="nr_system_inputs">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.nr_update.nr_system_inputs">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">nr_system_inputs</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">fd_collision_rates</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">h_only</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The inputs of the charge conservation system at the current state: the atoms</span>
+<span class="sd">    it updates, the finite-difference derivative of their collisional rates with</span>
+<span class="sd">    respect to ne, and the electron density contributed by all other species.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    ctx : Context</span>
+<span class="sd">        The context.</span>
+<span class="sd">    fd_collision_rates : bool, optional</span>
+<span class="sd">        Whether to compute the collisional rate derivatives (default: True).</span>
+<span class="sd">    h_only : bool, optional</span>
+<span class="sd">        Whether only hydrogen takes part (default: False).</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    atoms : list of LwAtom</span>
+<span class="sd">        The atoms of the system, in order.</span>
+<span class="sd">    dC : list of np.ndarray</span>
+<span class="sd">        The derivatives of the collisional rates [Nlevel, Nlevel, Nspace] of</span>
+<span class="sd">        each atom.</span>
+<span class="sd">    backgroundNe : np.ndarray</span>
+<span class="sd">        The electron density from the other species [Nspace].</span>
+<span class="sd">    """</span>
+    <span class="n">atoms</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">active_atoms</span><span class="p">[:</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">h_only</span> <span class="k">else</span> <span class="n">ctx</span><span class="o">.</span><span class="n">active_atoms</span>
+    <span class="n">crswVal</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">crsw_callback</span><span class="o">.</span><span class="n">val</span>
+
+    <span class="n">rad_set</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">kwargs</span><span class="p">[</span><span class="s1">'spect'</span><span class="p">]</span><span class="o">.</span><span class="n">rad_set</span>
+    <span class="k">if</span> <span class="n">h_only</span><span class="p">:</span>
+        <span class="n">backgroundAtoms</span> <span class="o">=</span> <span class="p">[</span><span class="n">model</span> <span class="k">for</span> <span class="n">model</span> <span class="ow">in</span> <span class="n">rad_set</span> <span class="k">if</span> <span class="n">model</span><span class="o">.</span><span class="n">element</span> <span class="o">!=</span> <span class="n">PeriodicTable</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">backgroundAtoms</span> <span class="o">=</span> <span class="n">rad_set</span><span class="o">.</span><span class="n">detailed_atoms</span> <span class="o">+</span> <span class="n">rad_set</span><span class="o">.</span><span class="n">passive_atoms</span>
+
+    <span class="n">backgroundNe</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">atmos</span><span class="o">.</span><span class="n">ne</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">atomModel</span> <span class="ow">in</span> <span class="n">backgroundAtoms</span><span class="p">:</span>
+        <span class="n">lteStages</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">l</span><span class="o">.</span><span class="n">stage</span> <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="n">atomModel</span><span class="o">.</span><span class="n">levels</span><span class="p">])</span>
+        <span class="n">atom</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">eq_pops</span><span class="o">.</span><span class="n">atomic_pops</span><span class="p">[</span><span class="n">atomModel</span><span class="o">.</span><span class="n">element</span><span class="p">]</span>
+        <span class="n">backgroundNe</span> <span class="o">+=</span> <span class="p">(</span><span class="n">lteStages</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">atom</span><span class="o">.</span><span class="n">n</span><span class="p">[:,</span> <span class="p">:])</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+    <span class="n">neStart</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">atmos</span><span class="o">.</span><span class="n">ne</span><span class="p">)</span>
+
+    <span class="n">dC</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">if</span> <span class="n">fd_collision_rates</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">atom</span> <span class="ow">in</span> <span class="n">atoms</span><span class="p">:</span>
+            <span class="c1"># NOTE(cmo): atom.C should be restored to a version with 0 diagonal</span>
+            <span class="c1"># to keep the PRD depopulation rate correct.</span>
+            <span class="n">Centry</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">atom</span><span class="o">.</span><span class="n">C</span><span class="p">)</span>
+            <span class="n">atom</span><span class="o">.</span><span class="n">compute_collisions</span><span class="p">(</span><span class="n">fill_diagonal</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+            <span class="n">Cprev</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">atom</span><span class="o">.</span><span class="n">C</span><span class="p">)</span>
+            <span class="n">pertSize</span> <span class="o">=</span> <span class="mf">1e-4</span>
+            <span class="n">pert</span> <span class="o">=</span> <span class="n">neStart</span> <span class="o">*</span> <span class="n">pertSize</span>
+            <span class="n">ctx</span><span class="o">.</span><span class="n">atmos</span><span class="o">.</span><span class="n">ne</span><span class="p">[:]</span> <span class="o">+=</span> <span class="n">pert</span>
+            <span class="n">nStarPrev</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">atom</span><span class="o">.</span><span class="n">n_star</span><span class="p">)</span>
+            <span class="n">atom</span><span class="o">.</span><span class="n">n_star</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">lte_pops</span><span class="p">(</span>
+                <span class="n">atom</span><span class="o">.</span><span class="n">atomic_model</span><span class="p">,</span> <span class="n">ctx</span><span class="o">.</span><span class="n">atmos</span><span class="o">.</span><span class="n">temperature</span><span class="p">,</span> <span class="n">ctx</span><span class="o">.</span><span class="n">atmos</span><span class="o">.</span><span class="n">ne</span><span class="p">,</span> <span class="n">atom</span><span class="o">.</span><span class="n">n_total</span>
+            <span class="p">)</span>
+            <span class="n">atom</span><span class="o">.</span><span class="n">compute_collisions</span><span class="p">(</span><span class="n">fill_diagonal</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+            <span class="n">ctx</span><span class="o">.</span><span class="n">atmos</span><span class="o">.</span><span class="n">ne</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">neStart</span>
+            <span class="n">atom</span><span class="o">.</span><span class="n">n_star</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">nStarPrev</span>
+            <span class="n">dC</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">crswVal</span> <span class="o">*</span> <span class="p">(</span><span class="n">atom</span><span class="o">.</span><span class="n">C</span> <span class="o">-</span> <span class="n">Cprev</span><span class="p">)</span> <span class="o">/</span> <span class="n">pert</span><span class="p">)</span>
+            <span class="c1"># Restore original C.</span>
+            <span class="n">atom</span><span class="o">.</span><span class="n">C</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">Centry</span>
+    <span class="k">return</span> <span class="n">atoms</span><span class="p">,</span> <span class="n">dC</span><span class="p">,</span> <span class="n">backgroundNe</span></div>
+
+
+
+<div class="viewcode-block" id="nr_pressure_system">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.nr_update.nr_pressure_system">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">nr_pressure_system</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">atoms</span><span class="p">,</span> <span class="n">dC</span><span class="p">,</span> <span class="n">background_ne</span><span class="p">):</span>  <span class="c1"># noqa: N803</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Construct the Newton-Raphson system for charge and pressure conservation,</span>
+<span class="sd">    modifying that of `nr_post_update`. Hydrogen's population conservation</span>
+<span class="sd">    equation is replaced by a pressure conservation equation, and all other</span>
+<span class="sd">    conservation equations gain a scaling off of H.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    ctx : Context</span>
+<span class="sd">        The context.</span>
+<span class="sd">    atoms, dC, background_ne</span>
+<span class="sd">        The inputs of the system (see `nr_system_inputs`).</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    jacobian : np.ndarray</span>
+<span class="sd">        [Neqn, Neqn, Nspace] (laid out as Gamma), with unknowns [n of each</span>
+<span class="sd">        atom in turn, ne].</span>
+<span class="sd">    rhs : np.ndarray</span>
+<span class="sd">        [Neqn, Nspace] -F such that the update d is the solution of jacobian d =</span>
+<span class="sd">        rhs at each depth.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">atoms</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">n_total</span><span class="p">)</span> <span class="o">/</span> <span class="n">ctx</span><span class="o">.</span><span class="n">atmos</span><span class="o">.</span><span class="n">nh_tot</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">))</span> <span class="o">&gt;</span> <span class="mf">1e-5</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'nh_tot was changed without scaling n_total for the other species.'</span><span class="p">)</span>
+    <span class="c1"># NOTE(cmo): Number of equations in the charge conservation system</span>
+    <span class="n">Neqn</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">n</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">atoms</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="n">charge</span> <span class="o">=</span> <span class="n">Neqn</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="n">Nh</span> <span class="o">=</span> <span class="n">atoms</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">n</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="c1"># NOTE(cmo): H's population conservation row, replaced by the pressure equation.</span>
+    <span class="n">pressure</span> <span class="o">=</span> <span class="n">Nh</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="n">Nspace</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">atmos</span><span class="o">.</span><span class="n">ne</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">jacobian</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">Neqn</span><span class="p">,</span> <span class="n">Neqn</span><span class="p">,</span> <span class="n">Nspace</span><span class="p">))</span>
+    <span class="n">rhs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">Neqn</span><span class="p">,</span> <span class="n">Nspace</span><span class="p">))</span>
+    <span class="n">ctx</span><span class="o">.</span><span class="n">nr_system</span><span class="p">(</span><span class="n">atoms</span><span class="p">,</span> <span class="n">dC</span><span class="p">,</span> <span class="n">background_ne</span><span class="p">,</span> <span class="n">jacobian</span><span class="p">,</span> <span class="n">rhs</span><span class="p">)</span>
+
+    <span class="n">nh_tot</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">atmos</span><span class="o">.</span><span class="n">nh_tot</span><span class="p">)</span>
+    <span class="n">ne</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">atmos</span><span class="o">.</span><span class="n">ne</span><span class="p">)</span>
+    <span class="n">abundance</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">eq_pops</span><span class="o">.</span><span class="n">abundance</span><span class="o">.</span><span class="n">total_abundance</span>
+
+    <span class="c1"># NOTE(cmo): Set up the conservation row for each atom, with pressure</span>
+    <span class="c1"># changes being mediated through changes in nh_tot = sum(n_H)</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="n">Nh</span>
+    <span class="k">for</span> <span class="n">atom</span> <span class="ow">in</span> <span class="n">atoms</span><span class="p">[</span><span class="mi">1</span><span class="p">:]:</span>
+        <span class="n">Nlevel</span> <span class="o">=</span> <span class="n">atom</span><span class="o">.</span><span class="n">n</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">row</span> <span class="o">=</span> <span class="n">start</span> <span class="o">+</span> <span class="n">Nlevel</span> <span class="o">-</span> <span class="mi">1</span>
+        <span class="n">jacobian</span><span class="p">[</span><span class="n">row</span><span class="p">,</span> <span class="p">:]</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="n">jacobian</span><span class="p">[</span><span class="n">row</span><span class="p">,</span> <span class="n">start</span> <span class="p">:</span> <span class="n">start</span> <span class="o">+</span> <span class="n">Nlevel</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
+        <span class="n">jacobian</span><span class="p">[</span><span class="n">row</span><span class="p">,</span> <span class="p">:</span><span class="n">Nh</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">atom</span><span class="o">.</span><span class="n">n_total</span><span class="p">)</span> <span class="o">/</span> <span class="n">nh_tot</span>
+        <span class="n">start</span> <span class="o">+=</span> <span class="n">Nlevel</span>
+
+    <span class="c1"># NOTE(cmo): In the charge conservation equation, nh_tot scaling of</span>
+    <span class="c1"># background_ne needs to be added to H's contribution.</span>
+    <span class="n">jacobian</span><span class="p">[</span><span class="n">charge</span><span class="p">,</span> <span class="p">:</span><span class="n">Nh</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">atoms</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">stages</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">-</span> <span class="p">(</span><span class="n">background_ne</span> <span class="o">/</span> <span class="n">nh_tot</span><span class="p">)[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:]</span>
+    <span class="p">)</span>
+
+    <span class="c1"># NOTE(cmo): H's conservation row is replaced by the pressure equation: A</span>
+    <span class="c1"># sum(n_H) + ne = n_target.</span>
+    <span class="n">jacobian</span><span class="p">[</span><span class="n">pressure</span><span class="p">,</span> <span class="p">:]</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">jacobian</span><span class="p">[</span><span class="n">pressure</span><span class="p">,</span> <span class="p">:</span><span class="n">Nh</span><span class="p">]</span> <span class="o">=</span> <span class="n">abundance</span>
+    <span class="n">jacobian</span><span class="p">[</span><span class="n">pressure</span><span class="p">,</span> <span class="n">charge</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
+    <span class="n">nh_tot_h</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">atoms</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">n</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">rhs</span><span class="p">[</span><span class="n">pressure</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="p">(</span><span class="n">abundance</span> <span class="o">*</span> <span class="n">nh_tot_h</span> <span class="o">+</span> <span class="n">ne</span> <span class="o">-</span> <span class="n">ctx</span><span class="o">.</span><span class="n">pressure_target</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">jacobian</span><span class="p">,</span> <span class="n">rhs</span></div>
+
+
+
+<div class="viewcode-block" id="refresh_profiles">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.nr_update.refresh_profiles">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">refresh_profiles</span><span class="p">(</span><span class="n">ctx</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Recompute the line profiles (and flag the PRD gII as stale).</span>
+<span class="sd">    """</span>
+    <span class="n">ctx</span><span class="o">.</span><span class="n">compute_profiles</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">atom</span> <span class="ow">in</span> <span class="n">ctx</span><span class="o">.</span><span class="n">active_atoms</span> <span class="o">+</span> <span class="n">ctx</span><span class="o">.</span><span class="n">detailed_atoms</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">atom</span><span class="o">.</span><span class="n">trans</span><span class="p">:</span>
+            <span class="n">t</span><span class="o">.</span><span class="n">recompute_gII</span><span class="p">()</span></div>
+
+
+
+<div class="viewcode-block" id="nr_pressure_post_update">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.nr_update.nr_pressure_post_update">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">nr_pressure_post_update</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">fd_collision_rates</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">h_only</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">ng_update</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Compute Newton-Raphson update of charge and pressure conservation. Is attached to the context. Updates the profiles after each step.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    ctx : Context</span>
+<span class="sd">        The context.</span>
+<span class="sd">    fd_collision_rates : bool, optional</span>
+<span class="sd">        Whether to use a finite difference approximation to the collisional</span>
+<span class="sd">        rates to find the population gradient WRT ne (default: True i.e. use</span>
+<span class="sd">        finite-difference, if False, collisional rates are ignored for this</span>
+<span class="sd">        process.)</span>
+<span class="sd">    h_only : bool, optional</span>
+<span class="sd">        Whether to ignore atoms other than H in this system (default: False).</span>
+<span class="sd">    ng_update : bool, optional</span>
+<span class="sd">        Whether to apply Ng Acceleration (default: None, to apply automatic</span>
+<span class="sd">        behaviour), as for `nr_post_update`.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    update : IterationUpdate</span>
+<span class="sd">        The changes of the populations, ne, and nh_tot.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">ctx</span><span class="o">.</span><span class="n">active_atoms</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">element</span> <span class="o">!=</span> <span class="n">PeriodicTable</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'Calling nr_pressure_post_update without Hydrogen active.'</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">ng_update</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">ng_update</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">conserve_charge</span>
+
+    <span class="n">atoms</span><span class="p">,</span> <span class="n">dC</span><span class="p">,</span> <span class="n">background_ne</span> <span class="o">=</span> <span class="n">nr_system_inputs</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">fd_collision_rates</span><span class="p">,</span> <span class="n">h_only</span><span class="p">)</span>
+    <span class="n">jacobian</span><span class="p">,</span> <span class="n">rhs</span> <span class="o">=</span> <span class="n">nr_pressure_system</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">atoms</span><span class="p">,</span> <span class="n">dC</span><span class="p">,</span> <span class="n">background_ne</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="c1"># NOTE(cmo): Batched over depth (the leading axis for solve).</span>
+        <span class="n">d</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">moveaxis</span><span class="p">(</span><span class="n">jacobian</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">rhs</span><span class="o">.</span><span class="n">T</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="kc">None</span><span class="p">])[</span><span class="o">...</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">T</span>
+    <span class="k">except</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">LinAlgError</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">ExplodingMatrixError</span><span class="p">(</span><span class="s1">'Singular Matrix'</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+
+    <span class="n">atmos</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">atmos</span>
+    <span class="n">ne</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">atmos</span><span class="o">.</span><span class="n">ne</span><span class="p">)</span>
+    <span class="n">nh_tot</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">atmos</span><span class="o">.</span><span class="n">nh_tot</span><span class="p">)</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">atom</span> <span class="ow">in</span> <span class="n">atoms</span><span class="p">:</span>
+        <span class="n">Nlevel</span> <span class="o">=</span> <span class="n">atom</span><span class="o">.</span><span class="n">n</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">atom</span><span class="o">.</span><span class="n">n</span><span class="p">[</span><span class="o">...</span><span class="p">]</span> <span class="o">+=</span> <span class="n">d</span><span class="p">[</span><span class="n">start</span> <span class="p">:</span> <span class="n">start</span> <span class="o">+</span> <span class="n">Nlevel</span><span class="p">]</span>
+        <span class="n">start</span> <span class="o">+=</span> <span class="n">Nlevel</span>
+    <span class="n">new_ne</span> <span class="o">=</span> <span class="n">ne</span> <span class="o">+</span> <span class="n">d</span><span class="p">[</span><span class="n">start</span><span class="p">]</span>
+    <span class="c1"># NOTE(cmo): nh_tot is tied to the H level populations.</span>
+    <span class="n">new_nh_tot</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">atoms</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">n</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="n">ctx</span><span class="o">.</span><span class="n">eq_pops</span><span class="o">.</span><span class="n">abundance</span><span class="p">[</span><span class="n">atoms</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">element</span><span class="p">]</span>
+
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">new_ne</span> <span class="o">&lt;=</span> <span class="mf">0.0</span><span class="p">)</span> <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">new_nh_tot</span> <span class="o">&lt;=</span> <span class="mf">0.0</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'Charge and pressure conservation drove ne or nh_tot non-positive.'</span><span class="p">)</span>
+
+    <span class="n">ratio</span> <span class="o">=</span> <span class="n">new_nh_tot</span> <span class="o">/</span> <span class="n">nh_tot</span>
+    <span class="k">for</span> <span class="n">atom</span> <span class="ow">in</span> <span class="n">ctx</span><span class="o">.</span><span class="n">active_atoms</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">atom</span> <span class="ow">is</span> <span class="n">a</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">atoms</span><span class="p">):</span>
+            <span class="n">atom</span><span class="o">.</span><span class="n">n</span><span class="p">[</span><span class="o">...</span><span class="p">]</span> <span class="o">*=</span> <span class="n">ratio</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:]</span>
+    <span class="n">dne</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="n">start</span><span class="p">]</span> <span class="o">/</span> <span class="n">new_ne</span><span class="p">)</span>
+    <span class="n">dnh</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">((</span><span class="n">new_nh_tot</span> <span class="o">-</span> <span class="n">nh_tot</span><span class="p">)</span> <span class="o">/</span> <span class="n">new_nh_tot</span><span class="p">)</span>
+    <span class="n">ne</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">new_ne</span>
+    <span class="n">nh_tot</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">new_nh_tot</span>
+
+    <span class="n">ctx</span><span class="o">.</span><span class="n">eq_pops</span><span class="o">.</span><span class="n">update_lte_atoms_hmin_pops</span><span class="p">(</span>
+        <span class="n">atmos</span><span class="o">.</span><span class="n">py_atmos</span><span class="p">,</span> <span class="n">conserve_charge</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">update_totals</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">quiet</span><span class="o">=</span><span class="kc">True</span>
+    <span class="p">)</span>
+    <span class="n">refresh_profiles</span><span class="p">(</span><span class="n">ctx</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">ng_update</span><span class="p">:</span>
+        <span class="n">update</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">rel_diff_ng_accelerate</span><span class="p">()</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">update</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">rel_diff_pops</span><span class="p">()</span>
+    <span class="n">ne_idx</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">dne</span><span class="p">))</span>
+    <span class="n">nh_idx</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">dnh</span><span class="p">))</span>
+    <span class="n">update</span><span class="o">.</span><span class="n">updated_ne</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="n">update</span><span class="o">.</span><span class="n">dne_max</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">dne</span><span class="p">[</span><span class="n">ne_idx</span><span class="p">])</span>
+    <span class="n">update</span><span class="o">.</span><span class="n">dne_max_idx</span> <span class="o">=</span> <span class="n">ne_idx</span>
+    <span class="n">update</span><span class="o">.</span><span class="n">updated_nh_tot</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="n">update</span><span class="o">.</span><span class="n">dnh_tot_max</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">dnh</span><span class="p">[</span><span class="n">nh_idx</span><span class="p">])</span>
+    <span class="n">update</span><span class="o">.</span><span class="n">dnh_tot_max_idx</span> <span class="o">=</span> <span class="n">nh_idx</span>
     <span class="k">return</span> <span class="n">update</span></div>
 
 </pre></div>

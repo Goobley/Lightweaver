@@ -122,6 +122,13 @@
 <span class="sd">        The maximum change in the electron density.</span>
 <span class="sd">    dne_max_idx : int</span>
 <span class="sd">        The location of the maximum change in the electron density array.</span>
+<span class="sd">    updated_nh_tot : bool</span>
+<span class="sd">        Whether the total hydrogen density was affected by the iteration</span>
+<span class="sd">        (pressure conservation).</span>
+<span class="sd">    dnh_tot_max : float</span>
+<span class="sd">        The maximum change in the total hydrogen density.</span>
+<span class="sd">    dnh_tot_max_idx : int</span>
+<span class="sd">        The location of the maximum change in the total hydrogen density.</span>
 <span class="sd">    updated_rho : bool</span>
 <span class="sd">        Whether the iteration affected the value of rho_prd on PRD lines.</span>
 <span class="sd">    Nprd_sub_iter : int</span>
@@ -140,8 +147,8 @@
 <span class="sd">    dJ_prd_max_idx : int</span>
 <span class="sd">        The location of the maximum change in J for each PRD sub-iteration.</span>
 <span class="sd">    dpops_max : float</span>
-<span class="sd">        The maximum population change (including ne) over the iteration</span>
-<span class="sd">        (read-only property).</span>
+<span class="sd">        The maximum population change (including ne and nh_tot) over the</span>
+<span class="sd">        iteration (read-only property).</span>
 <span class="sd">    drho_max : float</span>
 <span class="sd">        The maximum change in the PRD rho value for any line in the final</span>
 <span class="sd">        subiteration (read-only property).</span>
@@ -162,6 +169,10 @@
     <span class="n">dne_max</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
     <span class="n">dne_max_idx</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
 
+    <span class="n">updated_nh_tot</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">dnh_tot_max</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">dnh_tot_max_idx</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+
     <span class="n">updated_rho</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
     <span class="n">Nprd_sub_iter</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="n">drho</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
@@ -172,15 +183,11 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">dpops_max</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dpops</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">updated_ne</span><span class="p">:</span>
-                <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">dne_max</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="k">return</span> <span class="mf">0.0</span>
-
-        <span class="n">result</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dpops</span><span class="p">)</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dpops</span><span class="p">)</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dpops</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">0.0</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">updated_ne</span><span class="p">:</span>
             <span class="n">result</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">dne_max</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">updated_nh_tot</span><span class="p">:</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">dnh_tot_max</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">result</span>
 
     <span class="nd">@property</span>
@@ -213,6 +220,10 @@
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">updated_ne</span><span class="p">:</span>
             <span class="n">delta</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">dne_max</span>
             <span class="n">chunks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s1">'    ne delta = </span><span class="si">{</span><span class="n">delta</span><span class="si">:</span><span class="s1">6.4e</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">updated_nh_tot</span><span class="p">:</span>
+            <span class="n">delta</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">dnh_tot_max</span>
+            <span class="n">chunks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s1">'    nh_tot delta = </span><span class="si">{</span><span class="n">delta</span><span class="si">:</span><span class="s1">6.4e</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">updated_rho</span><span class="p">:</span>
             <span class="n">iterCount</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">Nprd_sub_iter</span>

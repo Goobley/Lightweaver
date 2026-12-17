@@ -136,7 +136,7 @@ electron density alongside the populations of the active species.</p>
 </span>    <span class="n">rad_set</span> <span class="o">=</span> <a class="sphx-glr-backref-module-lightweaver sphx-glr-backref-type-py-class reference internal" href="../lightweaver-api.html#lightweaver.atomic_set.RadiativeSet" title="lightweaver.RadiativeSet"><span class="n">lw</span><span class="o">.</span><span class="n">RadiativeSet</span></a><span class="p">(</span><span class="p">[</span><span class="n">H_6_atom</span><span class="p">(</span><span class="p">)</span><span class="p">,</span> <span class="n">CaII_atom</span><span class="p">(</span><span class="p">)</span><span class="p">,</span> <span class="n">MgII_atom</span><span class="p">(</span><span class="p">)</span><span class="p">]</span><span class="p">)</span><span class="w">
 </span>    <span class="n">rad_set</span><span class="o">.</span><span class="n">set_active</span><span class="p">(</span><span class="s1">'</span><span class="s1">H</span><span class="s1">'</span><span class="p">,</span> <span class="s1">'</span><span class="s1">Ca</span><span class="s1">'</span><span class="p">,</span> <span class="s1">'</span><span class="s1">Mg</span><span class="s1">'</span><span class="p">)</span><span class="w">
 </span>    <span class="n">spect</span> <span class="o">=</span> <span class="n">rad_set</span><span class="o">.</span><span class="n">compute_wavelength_grid</span><span class="p">(</span><span class="p">)</span><span class="w">
-</span>    <span class="n">eq_pops</span> <span class="o">=</span> <span class="n">rad_set</span><span class="o">.</span><span class="n">compute_eq_pops</span><span class="p">(</span><span class="n">atmos</span><span class="p">)</span><span class="w">
+</span>    <span class="n">eq_pops</span> <span class="o">=</span> <span class="n">rad_set</span><span class="o">.</span><span class="n">iterate_lte_ne_eq_pops</span><span class="p">(</span><span class="n">atmos</span><span class="p">)</span><span class="w">
 </span>    <span class="n">ctx</span> <span class="o">=</span> <a class="sphx-glr-backref-module-lightweaver sphx-glr-backref-type-py-class reference internal" href="../lightweaver-api.html#lightweaver.LwCompiled.LwContext" title="lightweaver.LwContext"><span class="n">lw</span><span class="o">.</span><span class="n">Context</span></a><span class="p">(</span><span class="n">atmos</span><span class="p">,</span> <span class="n">spect</span><span class="p">,</span> <span class="n">eq_pops</span><span class="p">,</span> <span class="n">conserve_charge</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">hprd</span><span class="o">=</span><span class="n">hprd</span><span class="p">,</span> <span class="n">Nthreads</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="w">
 </span>    <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span>    <span class="n">lw</span><span class="o">.</span><span class="n">iterate_ctx_se</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">prd</span><span class="o">=</span><span class="n">prd</span><span class="p">,</span> <span class="n">quiet</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="w">
@@ -148,9 +148,9 @@ electron density alongside the populations of the active species.</p>
 </span><span class="n">ctx_prd</span> <span class="o">=</span> <span class="n">synthesise</span><span class="p">(</span><span class="n">prd</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="w">
 </span><span class="n">ctx_hprd</span> <span class="o">=</span> <span class="n">synthesise</span><span class="p">(</span><span class="n">prd</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">hprd</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Converged in 20.5 s
-Converged in 40.9 s
-Converged in 48.8 s
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Converged in 16.0 s
+Converged in 32.7 s
+Converged in 39.8 s
 </pre></div>
 </div>
 <p>Compute the emergent intensity at disk centre (mu = 1) on wavelength grids
@@ -181,7 +181,7 @@ example.</p>
 </span>    <span class="n">a</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../_images/sphx_glr_plot_PrdChromosphericLines_001.png" srcset="../_images/sphx_glr_plot_PrdChromosphericLines_001.png" alt="Mg II k, Ca II K" class = "sphx-glr-single-img"/><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (1 minutes 51.268 seconds)</p>
+<img src="../_images/sphx_glr_plot_PrdChromosphericLines_001.png" srcset="../_images/sphx_glr_plot_PrdChromosphericLines_001.png" alt="Mg II k, Ca II K" class = "sphx-glr-single-img"/><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (1 minutes 29.313 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-auto-examples-plot-prdchromosphericlines-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../_downloads/8a7b88c18c2c2b01fcdf79622e668952/plot_PrdChromosphericLines.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">plot_PrdChromosphericLines.ipynb</span></code></a></p>

@@ -77,10 +77,11 @@
              
   <h1>Source code for lightweaver.iterate_ctx</h1><div class="highlight"><pre>
 <span></span><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Type</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">Type</span><span class="p">,</span> <span class="n">Union</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.deprecation</span><span class="w"> </span><span class="kn">import</span> <span class="n">accepts_old_kwargs</span><span class="p">,</span> <span class="n">deprecated_names</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.iteration_update</span><span class="w"> </span><span class="kn">import</span> <span class="n">IterationUpdate</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.jfnk</span><span class="w"> </span><span class="kn">import</span> <span class="n">JfnkOptions</span><span class="p">,</span> <span class="n">JfnkSolver</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">Context</span>
@@ -193,7 +194,7 @@
     <span class="n">Nscatter</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span>
     <span class="n">max_iter</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2000</span><span class="p">,</span>
     <span class="n">prd</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-    <span class="n">J_tol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">5e-3</span><span class="p">,</span>
+    <span class="n">J_tol</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">pops_tol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-3</span><span class="p">,</span>
     <span class="n">rho_tol</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">prd_iter_tol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-2</span><span class="p">,</span>
@@ -202,6 +203,9 @@
     <span class="n">quiet</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="n">convergence</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Type</span><span class="p">[</span><span class="n">ConvergenceCriteria</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">return_final_convergence</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'mali'</span><span class="p">,</span>
+    <span class="n">jfnk_options</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">JfnkOptions</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">update_model</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[</span><span class="s1">'Context'</span><span class="p">,</span> <span class="nb">bool</span><span class="p">],</span> <span class="kc">None</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Iterate a configured Context towards statistical equilibrium solution.</span>
@@ -221,7 +225,8 @@
 <span class="sd">        (default: False).</span>
 <span class="sd">    J_tol: float, optional</span>
 <span class="sd">        The maximum relative change in J from one iteration to the next</span>
-<span class="sd">        (default: 5e-3).</span>
+<span class="sd">        (default: 5e-3 for the 'mali' method and ignored for the 'jfnk' method</span>
+<span class="sd">        unless provided (other than when taking MALI steps under JFNK)).</span>
 <span class="sd">    pops_tol: float, optional</span>
 <span class="sd">        The maximum relative change in an atomic population from one iteration</span>
 <span class="sd">        to the next (default: 1e-3).</span>
@@ -231,7 +236,8 @@
 <span class="sd">        will not be considered in judging convergence (default: None).</span>
 <span class="sd">    prd_iter_tol: float, optional</span>
 <span class="sd">        The maximum relative change in rho for a PRD line below which PRD</span>
-<span class="sd">        subiterations will cease for this iteration (default: 1e-2).</span>
+<span class="sd">        subiterations will cease for this iteration (default: 1e-2). Early</span>
+<span class="sd">        stopping ignored by 'jfnk' method.</span>
 <span class="sd">    max_prd_sub_iter : int, optional</span>
 <span class="sd">        The maximum number of PRD subiterations to make, whether or not rho has</span>
 <span class="sd">        reached the tolerance of prd_iter_tol (which isn't necessary every</span>
@@ -250,6 +256,20 @@
 <span class="sd">        Whether to return the IterationUpdate objects used in the final</span>
 <span class="sd">        convergence decision, if True, these will be returned in a list as the</span>
 <span class="sd">        second return value. (Default: False).</span>
+<span class="sd">    method : str, optional</span>
+<span class="sd">        The iteration method, 'mali' or 'jfnk' (default: 'mali'). 'jfnk'</span>
+<span class="sd">        iterates with MALI until the population change falls below</span>
+<span class="sd">        `jfnk_options.switch_change`, then switches to Jacobian-free</span>
+<span class="sd">        Newton-Krylov iterations preconditioned by MALI (see</span>
+<span class="sd">        `lightweaver.jfnk`).</span>
+<span class="sd">    jfnk_options : JfnkOptions, optional</span>
+<span class="sd">        The options of the 'jfnk' method (default: `JfnkOptions()`).</span>
+<span class="sd">    update_model : callable(Context, bool), optional</span>
+<span class="sd">        Called after each full iteration that has not converged (after the</span>
+<span class="sd">        population and PRD updates), to update the model, e.g. the height scale</span>
+<span class="sd">        of a hydrostatic atmosphere. It receives the context and whether this</span>
+<span class="sd">        iteration is being printed in case it wants to log (default: None).</span>
+<span class="sd">        Mostly present for Promweaver.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -258,6 +278,17 @@
 <span class="sd">    finalIterationUpdates : List[IterationUpdate], optional</span>
 <span class="sd">        The final IterationUpdates computed, if requested by `return_final_convergence`.</span>
 <span class="sd">    """</span>
+
+    <span class="k">if</span> <span class="n">method</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'mali'</span><span class="p">,</span> <span class="s1">'jfnk'</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unknown iteration method '</span><span class="si">{</span><span class="n">method</span><span class="si">}</span><span class="s2">' (expected 'mali' or 'jfnk')."</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">jfnk_options</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">jfnk_options</span> <span class="o">=</span> <span class="n">JfnkOptions</span><span class="p">()</span>
+    <span class="c1"># NOTE(cmo): Unless specified, J isn't checked during JFNK iterations, but</span>
+    <span class="c1"># during the warmup/revert to MALI, it should still be checked as usual, to</span>
+    <span class="c1"># avoid funny business.</span>
+    <span class="n">J_tol_newton</span> <span class="o">=</span> <span class="n">J_tol</span> <span class="k">if</span> <span class="n">J_tol</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'inf'</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">J_tol</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">J_tol</span> <span class="o">=</span> <span class="mf">5e-3</span>
 
     <span class="n">prevPrint</span> <span class="o">=</span> <span class="mf">0.0</span>
     <span class="n">printNow</span> <span class="o">=</span> <span class="kc">True</span>
@@ -268,10 +299,52 @@
         <span class="n">convergence</span> <span class="o">=</span> <span class="n">DefaultConvergenceCriteria</span>
     <span class="c1"># NOTE: Call user-overridable hooks positionally, so subclasses written with the pre-1.0</span>
     <span class="c1"># parameter names keep working.</span>
-    <span class="n">conv</span> <span class="o">=</span> <span class="n">convergence</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">J_tol</span><span class="p">,</span> <span class="n">pops_tol</span><span class="p">,</span> <span class="n">rho_tol</span><span class="p">)</span>
+    <span class="n">conv</span> <span class="o">=</span> <span class="n">mali_conv</span> <span class="o">=</span> <span class="n">convergence</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">J_tol</span><span class="p">,</span> <span class="n">pops_tol</span><span class="p">,</span> <span class="n">rho_tol</span><span class="p">)</span>
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">mali_stepper</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">MaliIteration</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">max_prd_sub_iter</span><span class="o">=</span><span class="n">max_prd_sub_iter</span><span class="p">,</span> <span class="n">prd_iter_tol</span><span class="o">=</span><span class="n">prd_iter_tol</span><span class="p">)</span>
+
+    <span class="n">stepper</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">MaliIteration</span><span class="p">,</span> <span class="n">JfnkIteration</span><span class="p">]</span> <span class="o">=</span> <span class="n">mali_stepper</span><span class="p">()</span>
+    <span class="c1"># NOTE(cmo): Kept after reverting to MALI for the summary.</span>
+    <span class="n">jfnk_stepper</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">JfnkIteration</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">final_report</span><span class="p">(</span><span class="n">converged</span><span class="p">:</span> <span class="nb">bool</span><span class="p">):</span>
+        <span class="n">final_updates</span> <span class="o">=</span> <span class="p">[</span><span class="n">u</span> <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="p">(</span><span class="n">J_update</span><span class="p">,</span> <span class="n">pops_update</span><span class="p">,</span> <span class="n">dRhoUpdate</span><span class="p">)</span> <span class="k">if</span> <span class="n">u</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">]</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">quiet</span><span class="p">:</span>
+            <span class="n">duration</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">startTime</span>
+            <span class="n">line</span> <span class="o">=</span> <span class="s1">'-'</span> <span class="o">*</span> <span class="mi">80</span>
+            <span class="k">if</span> <span class="n">converged</span> <span class="ow">and</span> <span class="n">printNow</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s1">'Final Iteration shown above.'</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Final Iteration: </span><span class="si">{</span><span class="n">it</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+                <span class="nb">print</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">update</span> <span class="ow">in</span> <span class="n">final_updates</span><span class="p">:</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="n">update</span><span class="o">.</span><span class="n">compact_representation</span><span class="p">())</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">converged</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s1">'Context converged to statistical equilibrium in </span><span class="si">{</span><span class="n">it</span><span class="si">}</span><span class="s1">'</span>
+                    <span class="sa">f</span><span class="s1">' iterations after </span><span class="si">{</span><span class="n">duration</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1"> s.'</span>
+                <span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s1">'Context FAILED to converge to statistical equilibrium after </span><span class="si">{</span><span class="n">it</span><span class="si">}</span><span class="s1">'</span>
+                    <span class="sa">f</span><span class="s1">' iterations (took </span><span class="si">{</span><span class="n">duration</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1"> s).'</span>
+                <span class="p">)</span>
+            <span class="k">if</span> <span class="n">jfnk_stepper</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="n">jfnk_stepper</span><span class="o">.</span><span class="n">summary</span><span class="p">())</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">return_final_convergence</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">it</span><span class="p">,</span> <span class="n">final_updates</span>
+        <span class="k">return</span> <span class="n">it</span>
+
+    <span class="n">it</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">J_update</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">IterationUpdate</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">pops_update</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">IterationUpdate</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">dRhoUpdate</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">IterationUpdate</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">for</span> <span class="n">it</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_iter</span><span class="p">):</span>
-        <span class="n">J_update</span><span class="p">:</span> <span class="n">IterationUpdate</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">formal_sol_gamma_matrices</span><span class="p">()</span>
+        <span class="n">J_update</span> <span class="o">=</span> <span class="n">stepper</span><span class="o">.</span><span class="n">formal_solution</span><span class="p">()</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">quiet</span> <span class="ow">and</span> <span class="p">(</span><span class="n">alwaysPrint</span> <span class="ow">or</span> <span class="p">((</span><span class="n">now</span> <span class="o">:=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">())</span> <span class="o">&gt;=</span> <span class="n">prevPrint</span> <span class="o">+</span> <span class="n">print_interval</span><span class="p">)):</span>
             <span class="n">printNow</span> <span class="o">=</span> <span class="kc">True</span>
             <span class="k">if</span> <span class="ow">not</span> <span class="n">alwaysPrint</span><span class="p">:</span>
@@ -288,76 +361,222 @@
             <span class="n">printNow</span> <span class="o">=</span> <span class="kc">False</span>
             <span class="k">continue</span>
 
-        <span class="n">pops_update</span><span class="p">:</span> <span class="n">IterationUpdate</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">stat_equil</span><span class="p">()</span>
+        <span class="n">pops_update</span><span class="p">,</span> <span class="n">log_lines</span> <span class="o">=</span> <span class="n">stepper</span><span class="o">.</span><span class="n">update_pops</span><span class="p">(</span><span class="n">verbose</span><span class="o">=</span><span class="ow">not</span> <span class="n">quiet</span> <span class="ow">and</span> <span class="n">printNow</span><span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">quiet</span> <span class="ow">and</span> <span class="n">printNow</span><span class="p">:</span>
             <span class="nb">print</span><span class="p">(</span><span class="n">pops_update</span><span class="o">.</span><span class="n">compact_representation</span><span class="p">())</span>
+            <span class="k">for</span> <span class="n">log_line</span> <span class="ow">in</span> <span class="n">log_lines</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="n">log_line</span><span class="p">)</span>
 
-        <span class="n">dRhoUpdate</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">IterationUpdate</span><span class="p">]</span>
+        <span class="n">dRhoUpdate</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="n">prd</span><span class="p">:</span>
-            <span class="n">dRhoUpdate</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">prd_redistribute</span><span class="p">(</span><span class="n">max_iter</span><span class="o">=</span><span class="n">max_prd_sub_iter</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="n">prd_iter_tol</span><span class="p">)</span>
+            <span class="n">dRhoUpdate</span> <span class="o">=</span> <span class="n">stepper</span><span class="o">.</span><span class="n">prd_redistribute</span><span class="p">()</span>
             <span class="k">if</span> <span class="ow">not</span> <span class="n">quiet</span> <span class="ow">and</span> <span class="n">printNow</span> <span class="ow">and</span> <span class="n">dRhoUpdate</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="nb">print</span><span class="p">(</span><span class="n">dRhoUpdate</span><span class="o">.</span><span class="n">compact_representation</span><span class="p">())</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">dRhoUpdate</span> <span class="o">=</span> <span class="kc">None</span>
 
-        <span class="n">terminate</span> <span class="o">=</span> <span class="n">conv</span><span class="o">.</span><span class="n">is_converged</span><span class="p">(</span><span class="n">J_update</span><span class="p">,</span> <span class="n">pops_update</span><span class="p">,</span> <span class="n">dRhoUpdate</span><span class="p">)</span>
+        <span class="n">converged</span> <span class="o">=</span> <span class="n">conv</span><span class="o">.</span><span class="n">is_converged</span><span class="p">(</span><span class="n">J_update</span><span class="p">,</span> <span class="n">pops_update</span><span class="p">,</span> <span class="n">dRhoUpdate</span><span class="p">)</span>
+        <span class="c1"># NOTE(cmo): Ensure we're out of the lambda iteration window before</span>
+        <span class="c1"># we're _truly_ converged.</span>
+        <span class="k">if</span> <span class="n">converged</span> <span class="ow">and</span> <span class="n">it</span> <span class="o">&gt;</span> <span class="n">Nscatter</span> <span class="o">+</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">final_report</span><span class="p">(</span><span class="n">converged</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
-        <span class="k">if</span> <span class="n">terminate</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">update_model</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">update_model</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="ow">not</span> <span class="n">quiet</span> <span class="ow">and</span> <span class="n">printNow</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="n">method</span> <span class="o">==</span> <span class="s1">'jfnk'</span>
+            <span class="ow">and</span> <span class="n">jfnk_stepper</span> <span class="ow">is</span> <span class="kc">None</span>
+            <span class="ow">and</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">pops_update</span><span class="o">.</span><span class="n">ng_accelerated</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="n">pops_update</span><span class="o">.</span><span class="n">dpops_max</span> <span class="o">&lt;</span> <span class="n">jfnk_options</span><span class="o">.</span><span class="n">switch_change</span>
+        <span class="p">):</span>
+            <span class="c1"># NOTE(cmo): Move to JFNK iteration</span>
+            <span class="n">solver</span> <span class="o">=</span> <span class="n">JfnkSolver</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">jfnk_options</span><span class="p">,</span> <span class="n">prd</span><span class="o">=</span><span class="n">prd</span><span class="p">)</span>
+            <span class="n">stepper</span> <span class="o">=</span> <span class="n">jfnk_stepper</span> <span class="o">=</span> <span class="n">JfnkIteration</span><span class="p">(</span><span class="n">solver</span><span class="p">,</span> <span class="n">pops_tol</span><span class="p">)</span>
+            <span class="n">conv</span> <span class="o">=</span> <span class="n">convergence</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">J_tol_newton</span><span class="p">,</span> <span class="n">pops_tol</span><span class="p">,</span> <span class="n">rho_tol</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">quiet</span> <span class="ow">and</span> <span class="n">printNow</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s1">'    (Switching to JFNK)'</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">stepper</span> <span class="ow">is</span> <span class="n">jfnk_stepper</span> <span class="ow">and</span> <span class="n">jfnk_stepper</span><span class="o">.</span><span class="n">should_revert</span><span class="p">():</span>
+            <span class="c1"># NOTE(cmo): JFNK isn't converging well, revert to MALI.</span>
+            <span class="n">stepper</span> <span class="o">=</span> <span class="n">mali_stepper</span><span class="p">()</span>
+            <span class="n">conv</span> <span class="o">=</span> <span class="n">mali_conv</span>
             <span class="k">if</span> <span class="ow">not</span> <span class="n">quiet</span><span class="p">:</span>
-                <span class="n">endTime</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
-                <span class="n">duration</span> <span class="o">=</span> <span class="n">endTime</span> <span class="o">-</span> <span class="n">startTime</span>
-                <span class="n">line</span> <span class="o">=</span> <span class="s1">'-'</span> <span class="o">*</span> <span class="mi">80</span>
-                <span class="k">if</span> <span class="n">printNow</span><span class="p">:</span>
-                    <span class="nb">print</span><span class="p">(</span><span class="s1">'Final Iteration shown above.'</span><span class="p">)</span>
-                <span class="k">else</span><span class="p">:</span>
-                    <span class="nb">print</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
-                    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Final Iteration: </span><span class="si">{</span><span class="n">it</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
-                    <span class="nb">print</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
-                    <span class="nb">print</span><span class="p">(</span><span class="n">J_update</span><span class="o">.</span><span class="n">compact_representation</span><span class="p">())</span>
-                    <span class="nb">print</span><span class="p">(</span><span class="n">pops_update</span><span class="o">.</span><span class="n">compact_representation</span><span class="p">())</span>
-                    <span class="k">if</span> <span class="n">prd</span> <span class="ow">and</span> <span class="n">dRhoUpdate</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                        <span class="nb">print</span><span class="p">(</span><span class="n">dRhoUpdate</span><span class="o">.</span><span class="n">compact_representation</span><span class="p">())</span>
-                <span class="nb">print</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
-                <span class="nb">print</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s1">'Context converged to statistical equilibrium in </span><span class="si">{</span><span class="n">it</span><span class="si">}</span><span class="s1">'</span>
-                    <span class="sa">f</span><span class="s1">' iterations after </span><span class="si">{</span><span class="n">duration</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1"> s.'</span>
-                <span class="p">)</span>
-                <span class="nb">print</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">return_final_convergence</span><span class="p">:</span>
-                <span class="n">finalConvergence</span> <span class="o">=</span> <span class="p">[</span><span class="n">J_update</span><span class="p">,</span> <span class="n">pops_update</span><span class="p">]</span>
-                <span class="k">if</span> <span class="n">prd</span> <span class="ow">and</span> <span class="n">dRhoUpdate</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                    <span class="n">finalConvergence</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">dRhoUpdate</span><span class="p">)</span>
-                <span class="k">return</span> <span class="n">it</span><span class="p">,</span> <span class="n">finalConvergence</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="k">return</span> <span class="n">it</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'    (Reverting to MALI: </span><span class="si">{</span><span class="n">jfnk_stepper</span><span class="o">.</span><span class="n">revert_reason</span><span class="si">}</span><span class="s1">)'</span><span class="p">)</span>
 
         <span class="c1"># NOTE(cmo): reset print state</span>
         <span class="n">printNow</span> <span class="o">=</span> <span class="kc">False</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">quiet</span><span class="p">:</span>
-            <span class="n">line</span> <span class="o">=</span> <span class="s1">'-'</span> <span class="o">*</span> <span class="mi">80</span>
-            <span class="n">endTime</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
-            <span class="n">duration</span> <span class="o">=</span> <span class="n">endTime</span> <span class="o">-</span> <span class="n">startTime</span>
-            <span class="nb">print</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Final Iteration: </span><span class="si">{</span><span class="n">it</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
-            <span class="nb">print</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
-            <span class="nb">print</span><span class="p">(</span><span class="n">J_update</span><span class="o">.</span><span class="n">compact_representation</span><span class="p">())</span>
-            <span class="nb">print</span><span class="p">(</span><span class="n">pops_update</span><span class="o">.</span><span class="n">compact_representation</span><span class="p">())</span>
-            <span class="k">if</span> <span class="n">prd</span> <span class="ow">and</span> <span class="n">dRhoUpdate</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="nb">print</span><span class="p">(</span><span class="n">dRhoUpdate</span><span class="o">.</span><span class="n">compact_representation</span><span class="p">())</span>
-            <span class="nb">print</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
-            <span class="nb">print</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s1">'Context FAILED to converge to statistical equilibrium after </span><span class="si">{</span><span class="n">it</span><span class="si">}</span><span class="s1">'</span>
-                <span class="sa">f</span><span class="s1">' iterations (took </span><span class="si">{</span><span class="n">duration</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1"> s).'</span>
-            <span class="p">)</span>
-            <span class="nb">print</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">return_final_convergence</span><span class="p">:</span>
-            <span class="n">finalConvergence</span> <span class="o">=</span> <span class="p">[</span><span class="n">J_update</span><span class="p">,</span> <span class="n">pops_update</span><span class="p">]</span>
-            <span class="k">if</span> <span class="n">prd</span> <span class="ow">and</span> <span class="n">dRhoUpdate</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">finalConvergence</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">dRhoUpdate</span><span class="p">)</span>
-            <span class="k">return</span> <span class="n">it</span><span class="p">,</span> <span class="n">finalConvergence</span>
+
+    <span class="k">return</span> <span class="n">final_report</span><span class="p">(</span><span class="n">converged</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="MaliIteration">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.iterate_ctx.MaliIteration">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">MaliIteration</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Wrapper around MALI in a form similar to JFNK to simplify iteration code.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    ctx : Context</span>
+<span class="sd">        The context.</span>
+<span class="sd">    max_prd_sub_iter : int, optional</span>
+<span class="sd">        The maximum number of PRD sub-iterations (default: 3).</span>
+<span class="sd">    prd_iter_tol : float, optional</span>
+<span class="sd">        The tolerance on rho in the sub-iterations (default: 1e-2).</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">ctx</span><span class="p">:</span> <span class="s1">'Context'</span><span class="p">,</span>
+        <span class="n">max_prd_sub_iter</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span>
+        <span class="n">prd_iter_tol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-2</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ctx</span> <span class="o">=</span> <span class="n">ctx</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">max_prd_sub_iter</span> <span class="o">=</span> <span class="n">max_prd_sub_iter</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">prd_iter_tol</span> <span class="o">=</span> <span class="n">prd_iter_tol</span>
+
+<div class="viewcode-block" id="MaliIteration.formal_solution">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.iterate_ctx.MaliIteration.formal_solution">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">formal_solution</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IterationUpdate</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Perform a formal solution, and return the change in J.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">ctx</span><span class="o">.</span><span class="n">formal_sol_gamma_matrices</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="MaliIteration.update_pops">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.iterate_ctx.MaliIteration.update_pops">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">update_pops</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">verbose</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">IterationUpdate</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Update the populations towards statistical equilibrium, and return any</span>
+<span class="sd">        lines to log.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">ctx</span><span class="o">.</span><span class="n">stat_equil</span><span class="p">(),</span> <span class="p">[]</span></div>
+
+
+<div class="viewcode-block" id="MaliIteration.prd_redistribute">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.iterate_ctx.MaliIteration.prd_redistribute">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">prd_redistribute</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">IterationUpdate</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Perform the PRD scattering integral.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">ctx</span><span class="o">.</span><span class="n">prd_redistribute</span><span class="p">(</span><span class="n">max_iter</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">max_prd_sub_iter</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">prd_iter_tol</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="MaliIteration.summary">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.iterate_ctx.MaliIteration.summary">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">summary</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Anything else to report at the end of the iteration.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="kc">None</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="JfnkIteration">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.iterate_ctx.JfnkIteration">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">JfnkIteration</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Wrapper for the JFNK iteration compatible with MaliIteration.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    solver : JfnkSolver</span>
+<span class="sd">        The solver object.</span>
+<span class="sd">    pops_tol : float</span>
+<span class="sd">        The population convergence relative tolerance.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">solver</span><span class="p">:</span> <span class="n">JfnkSolver</span><span class="p">,</span> <span class="n">pops_tol</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">solver</span> <span class="o">=</span> <span class="n">solver</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pops_tol</span> <span class="o">=</span> <span class="n">pops_tol</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pops_update</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">IterationUpdate</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">revert_reason</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+
+<div class="viewcode-block" id="JfnkIteration.formal_solution">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.iterate_ctx.JfnkIteration.formal_solution">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">formal_solution</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IterationUpdate</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Perform a formal solution, and return the change in J.</span>
+<span class="sd">        """</span>
+        <span class="n">J_update</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">pops_update</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">solver</span><span class="o">.</span><span class="n">begin_step</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">J_update</span></div>
+
+
+<div class="viewcode-block" id="JfnkIteration.update_pops">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.iterate_ctx.JfnkIteration.update_pops">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">update_pops</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">verbose</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">IterationUpdate</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Update the populations towards statistical equilibrium, and return any</span>
+<span class="sd">        lines to log.</span>
+<span class="sd">        """</span>
+        <span class="n">lines</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">pops_update</span><span class="o">.</span><span class="n">dpops_max</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">pops_tol</span><span class="p">:</span>
+            <span class="c1"># NOTE(cmo): The residual indicates we have converged, so just apply the MALI step to not waste the formal solution.</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">solver</span><span class="o">.</span><span class="n">mali_step</span><span class="p">()</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">it</span></div>
+            <span class="c1"># NOTE(cmo): Do a full newton step, performing extra inner Krylov</span>
+            <span class="c1"># steps as needed.</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">solver</span><span class="o">.</span><span class="n">newton_step</span><span class="p">(</span><span class="n">log</span><span class="o">=</span><span class="n">lines</span><span class="o">.</span><span class="n">append</span> <span class="k">if</span> <span class="n">verbose</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">pops_update</span><span class="p">,</span> <span class="n">lines</span></div>
+
+
+<div class="viewcode-block" id="JfnkIteration.prd_redistribute">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.iterate_ctx.JfnkIteration.prd_redistribute">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">prd_redistribute</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IterationUpdate</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Perform the PRD scattering integral.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">solver</span><span class="o">.</span><span class="n">prd_redistribute</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="JfnkIteration.should_revert">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.iterate_ctx.JfnkIteration.should_revert">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">should_revert</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Decide whether the JFNK iteration fall back to MALI. Saves reason to</span>
+<span class="sd">        `revert_reason`.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        revert : bool</span>
+<span class="sd">            Whether to revert to MALI.</span>
+<span class="sd">        """</span>
+        <span class="n">solver</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">solver</span>
+        <span class="n">opts</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">opts</span>
+        <span class="n">n_fallback</span> <span class="o">=</span> <span class="n">opts</span><span class="o">.</span><span class="n">consecutive_mali_fallbacks</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="n">n_fallback</span> <span class="o">&gt;</span> <span class="mi">0</span>
+            <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">solver</span><span class="o">.</span><span class="n">fallbacks</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">n_fallback</span>
+            <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span><span class="n">solver</span><span class="o">.</span><span class="n">fallbacks</span><span class="p">[</span><span class="o">-</span><span class="n">n_fallback</span><span class="p">:])</span>
+        <span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">revert_reason</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">n_fallback</span><span class="si">}</span><span class="s1"> consecutive MALI fallbacks'</span>
+            <span class="k">return</span> <span class="kc">True</span>
+
+        <span class="n">n_stall</span> <span class="o">=</span> <span class="n">opts</span><span class="o">.</span><span class="n">iteration_stall_length</span>
+        <span class="n">res</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">res_norms</span>
+        <span class="k">if</span> <span class="n">n_stall</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">res</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">n_stall</span> <span class="ow">and</span> <span class="nb">min</span><span class="p">(</span><span class="n">res</span><span class="p">[</span><span class="o">-</span><span class="n">n_stall</span><span class="p">:])</span> <span class="o">&gt;</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="nb">min</span><span class="p">(</span><span class="n">res</span><span class="p">[:</span><span class="o">-</span><span class="n">n_stall</span><span class="p">]):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">revert_reason</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'||M^-1 F|| stalled over </span><span class="si">{</span><span class="n">n_stall</span><span class="si">}</span><span class="s1"> Newton steps'</span>
+            <span class="k">return</span> <span class="kc">True</span>
+        <span class="k">return</span> <span class="kc">False</span></div>
+
+
+<div class="viewcode-block" id="JfnkIteration.summary">
+<a class="viewcode-back" href="../../lightweaver-api.html#lightweaver.iterate_ctx.JfnkIteration.summary">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">summary</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Anything else to report at the end of the iteration.</span>
+<span class="sd">        """</span>
+        <span class="n">solver</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">solver</span>
+        <span class="n">summary</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s1">'JFNK: </span><span class="si">{</span><span class="n">solver</span><span class="o">.</span><span class="n">num_newton</span><span class="si">}</span><span class="s1"> Newton iterations, </span><span class="si">{</span><span class="n">solver</span><span class="o">.</span><span class="n">num_krylov</span><span class="si">}</span><span class="s1"> extra'</span>
+            <span class="sa">f</span><span class="s1">' formal solutions (Krylov), </span><span class="si">{</span><span class="n">solver</span><span class="o">.</span><span class="n">num_fallback</span><span class="si">}</span><span class="s1"> MALI fallbacks,'</span>
+            <span class="sa">f</span><span class="s1">' MALI step at </span><span class="si">{</span><span class="n">solver</span><span class="o">.</span><span class="n">num_substituted</span><span class="si">}</span><span class="s1"> atmospheric points.'</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">revert_reason</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">summary</span> <span class="o">+=</span> <span class="sa">f</span><span class="s1">' Reverted to MALI: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">revert_reason</span><span class="si">}</span><span class="s1">.'</span>
+        <span class="k">return</span> <span class="n">summary</span></div>
+</div>
 
 </pre></div>
 

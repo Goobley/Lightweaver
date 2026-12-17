@@ -125,26 +125,22 @@ Find the initial statistical equilibrium solution,
     -- Iteration 0:
     dJ = 1.00e+00
         (Lambda iterating background)
-    -- Iteration 20:
-    dJ = 1.31e-01
-        H delta = 8.2173e-02
-        ne delta = 1.4623e-02
-    -- Iteration 40:
-    dJ = 7.09e-02
-        H delta = 4.2999e-02
-        ne delta = 1.4201e-02
-    -- Iteration 60:
-    dJ = 4.69e-02
-        H delta = 2.9307e-02
-        ne delta = 1.1031e-02
-    -- Iteration 80:
-    dJ = 1.69e-02
-        H delta = 1.1202e-02
-        ne delta = 4.0895e-03
-    -- Iteration 100:
-    dJ = 3.71e-03
-        H delta = 2.4945e-03
-        ne delta = 8.8966e-04
+    -- Iteration 26:
+    dJ = 9.65e-02
+        H delta = 5.9859e-02
+        ne delta = 1.4069e-02
+    -- Iteration 51:
+    dJ = 5.93e-02
+        H delta = 3.5971e-02
+        ne delta = 1.3247e-02
+    -- Iteration 76:
+    dJ = 2.17e-02
+        H delta = 1.4334e-02
+        ne delta = 5.2624e-03
+    -- Iteration 101:
+    dJ = 3.41e-03
+        H delta = 2.2958e-03
+        ne delta = 8.1813e-04
     --------------------------------------------------------------------------------
     Final Iteration: 111
     --------------------------------------------------------------------------------
@@ -152,7 +148,7 @@ Find the initial statistical equilibrium solution,
         H delta = 9.8671e-04
         ne delta = 3.4992e-04
     --------------------------------------------------------------------------------
-    Context converged to statistical equilibrium in 111 iterations after 1.15 s.
+    Context converged to statistical equilibrium in 111 iterations after 0.90 s.
     --------------------------------------------------------------------------------
     Achieved initial Stat Eq
 
@@ -333,7 +329,7 @@ Reproduce Judge plot.
 
  .. code-block:: none
 
-    Time taken: 7.47 s
+    Time taken: 5.80 s
 
 
 
@@ -341,7 +337,7 @@ Reproduce Judge plot.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 9.019 seconds)
+   **Total running time of the script:** (0 minutes 6.997 seconds)
 
 
 .. _sphx_glr_download_auto_examples_plot_JudgeDynamicValidation.py:
